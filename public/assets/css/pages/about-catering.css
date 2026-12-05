@@ -1,0 +1,300 @@
+.about-catering-page {
+    overflow: hidden;
+    background: var(--color-light);
+}
+
+.about-catering-shell {
+    width: min(100% - 3rem, 76rem);
+    margin: 0 auto;
+}
+
+.about-catering-eyebrow {
+    margin: 0 0 0.9rem;
+    color: var(--color-gold);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.about-catering-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(5rem, 10vw, 9rem) 0;
+    background:
+        radial-gradient(circle at 85% 18%, rgba(0, 102, 104, 0.5), transparent 24rem),
+        var(--color-primary-dark);
+    color: var(--color-white);
+}
+
+.about-catering-hero::before {
+    position: absolute;
+    right: -11rem;
+    bottom: -18rem;
+    width: 38rem;
+    height: 38rem;
+    border: 1px solid rgba(201, 164, 92, 0.28);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3rem rgba(201, 164, 92, 0.04), 0 0 0 8rem rgba(0, 102, 104, 0.12);
+    content: '';
+}
+
+.about-catering-hero__layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(20rem, 1.1fr);
+    gap: clamp(3rem, 8vw, 8rem);
+    align-items: center;
+}
+
+.about-catering-hero__copy {
+    max-width: 38rem;
+}
+
+.about-catering-hero h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 7vw, 6.2rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+}
+
+.about-catering-hero h1 em {
+    color: rgba(255, 255, 255, 0.74);
+    font-weight: 500;
+}
+
+.about-catering-hero__lead {
+    max-width: 25rem;
+    margin: 1.6rem 0 2rem;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 1.05rem;
+}
+
+.about-catering-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 3.1rem;
+    padding: 0.8rem 1.15rem;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    color: var(--color-white);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.about-catering-button:hover,
+.about-catering-button:focus-visible {
+    border-color: var(--color-gold);
+    background: var(--color-gold);
+    color: var(--color-primary-dark);
+    transform: translateY(-2px);
+}
+
+.about-catering-button span {
+    color: var(--color-gold);
+    font-size: 1.1rem;
+    transition: color var(--transition), transform var(--transition);
+}
+
+.about-catering-button:hover span,
+.about-catering-button:focus-visible span {
+    color: var(--color-primary-dark);
+    transform: translate(2px, -2px);
+}
+
+.about-catering-hero__media {
+    position: relative;
+    padding: 1.4rem 1.4rem 2.7rem 2.7rem;
+}
+
+.about-catering-hero__image-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    box-shadow: 1.2rem 1.2rem 0 rgba(201, 164, 92, 0.75);
+}
+
+.about-catering-hero__image-frame::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 42%, rgba(1, 55, 55, 0.65));
+    content: '';
+    pointer-events: none;
+}
+
+.about-catering-hero__image-frame img {
+    width: 100%;
+    aspect-ratio: 1.15;
+    object-fit: cover;
+    transition: transform 700ms ease;
+}
+
+.about-catering-hero__media:hover img {
+    transform: scale(1.04);
+}
+
+.about-catering-hero__stamp {
+    position: absolute;
+    right: 0;
+    bottom: 0.3rem;
+    margin: 0;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    font-style: italic;
+}
+
+.about-catering-story {
+    padding: clamp(5rem, 9vw, 8rem) 0;
+    background:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.92), rgba(247, 247, 244, 0.82)),
+        url('/assets/images/imgi_16_imgnwq.jpg') center / cover fixed;
+}
+
+.about-catering-section-heading {
+    max-width: 42rem;
+    margin-bottom: 3rem;
+}
+
+.about-catering-section-heading::after {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    margin-top: 1.35rem;
+    background: var(--color-gold);
+    content: '';
+}
+
+.about-catering-section-heading h2,
+.about-catering-cta h2 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 5vw, 4.8rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+
+.about-catering-story__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 0.7fr);
+    gap: clamp(3rem, 8vw, 8rem);
+    align-items: start;
+}
+
+.about-catering-story__copy {
+    max-width: 48rem;
+}
+
+.about-catering-story__copy p {
+    margin: 0;
+    color: rgba(35, 31, 32, 0.76);
+    font-size: 1rem;
+}
+
+.about-catering-story__copy p + p {
+    margin-top: 1.4rem;
+}
+
+.about-catering-story__aside {
+    padding: 1.5rem;
+    border: 1px solid rgba(1, 55, 55, 0.2);
+    border-top: 3px solid var(--color-gold);
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.about-catering-story__aside ul {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-catering-story__aside li {
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid rgba(1, 55, 55, 0.14);
+    color: var(--color-primary-dark);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+}
+
+.about-catering-story__aside li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.about-catering-cta {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+    background: var(--color-deep-teal);
+    color: var(--color-white);
+}
+
+.about-catering-cta__layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.about-catering-cta h2 {
+    max-width: 42rem;
+    color: var(--color-white);
+}
+
+.about-catering-button--light {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 52rem) {
+    .about-catering-shell {
+        width: min(100% - 2rem, 40rem);
+    }
+
+    .about-catering-hero__layout,
+    .about-catering-story__layout {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    .about-catering-hero__media {
+        max-width: 38rem;
+        margin: 0 auto;
+    }
+
+    .about-catering-cta__layout {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 34rem) {
+    .about-catering-hero {
+        padding: 4.5rem 0;
+    }
+
+    .about-catering-hero__media {
+        padding: 0.7rem 0.7rem 2rem 1.4rem;
+    }
+
+    .about-catering-hero__stamp {
+        bottom: 0;
+        font-size: 1.35rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-catering-button,
+    .about-catering-button span,
+    .about-catering-hero__image-frame img {
+        transition: none;
+    }
+}

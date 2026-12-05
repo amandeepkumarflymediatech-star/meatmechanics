@@ -1,0 +1,194 @@
+.catering-page {
+    overflow: hidden;
+    background: var(--color-light);
+}
+
+.catering-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: min(34rem, 62vh);
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(circle at 82% 18%, rgba(0, 102, 104, 0.62), transparent 24rem),
+        var(--color-primary-dark);
+    color: var(--color-white);
+}
+
+.catering-hero::after {
+    position: absolute;
+    right: -12rem;
+    bottom: -17rem;
+    width: 36rem;
+    height: 36rem;
+    border: 1px solid rgba(201, 164, 92, 0.32);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3rem rgba(201, 164, 92, 0.05), 0 0 0 8rem rgba(0, 102, 104, 0.12);
+    content: '';
+}
+
+.catering-hero__content {
+    position: relative;
+    z-index: 1;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+}
+
+.catering-hero h1 {
+    max-width: 48rem;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 7vw, 6.6rem);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+}
+
+.catering-hero h1 em {
+    color: rgba(255, 255, 255, 0.76);
+    font-weight: 500;
+}
+
+.catering-hero__content > p:last-child {
+    max-width: 32rem;
+    margin: 1.5rem 0 0;
+    color: rgba(255, 255, 255, 0.76);
+    font-size: 1.05rem;
+}
+
+.catering-contact-section {
+    background:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.94), rgba(247, 247, 244, 0.86)),
+        url('/assets/images/imgi_16_imgnwq.jpg') center / cover fixed;
+}
+
+.catering-form-only-section {
+    min-height: calc(100vh - 15rem);
+    display: flex;
+    align-items: center;
+    background:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.94), rgba(247, 247, 244, 0.86)),
+        url('/assets/images/imgi_16_imgnwq.jpg') center / cover fixed;
+}
+
+.catering-form-only-shell {
+    width: min(100% - 3rem, 52rem);
+}
+
+.catering-form-only-shell .catering-form {
+    max-width: 52rem;
+    margin: 0 auto;
+}
+
+.catering-story-section {
+    background:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.94), rgba(247, 247, 244, 0.86)),
+        url('/assets/images/imgi_16_imgnwq.jpg') center / cover fixed;
+}
+
+.catering-story-layout {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+.catering-contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(25rem, 1.1fr);
+    gap: clamp(3rem, 8vw, 8rem);
+    align-items: center;
+}
+
+.catering-contact-media {
+    position: relative;
+    padding: 0 1.5rem 2rem 0;
+}
+
+.catering-contact-media__frame {
+    overflow: hidden;
+    border: 1px solid rgba(1, 55, 55, 0.25);
+    box-shadow: 1.2rem 1.2rem 0 var(--color-gold);
+}
+
+.catering-contact-media__frame img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform 700ms ease;
+}
+
+.catering-contact-media:hover img {
+    transform: scale(1.04);
+}
+
+.catering-contact-media__caption {
+    position: relative;
+    margin: 1.5rem 0 0 1.5rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-gold);
+}
+
+.catering-contact-media__caption p:last-child {
+    max-width: 24rem;
+    margin: 0;
+    color: rgba(35, 31, 32, 0.72);
+    font-size: 0.9rem;
+}
+
+.catering-form {
+    box-shadow: 0 1.5rem 4rem rgba(1, 55, 55, 0.14);
+}
+
+.catering-form__heading {
+    margin-bottom: 1.8rem;
+}
+
+.catering-form__heading h2 {
+    margin: 0;
+    color: var(--color-primary-dark);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.05;
+}
+
+.catering-faq-section {
+    background:
+        radial-gradient(circle at 95% 10%, rgba(0, 102, 104, 0.1), transparent 20rem),
+        var(--color-light);
+}
+
+@media (max-width: 52rem) {
+    .catering-hero {
+        min-height: 30rem;
+    }
+
+    .catering-contact-layout {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    .catering-contact-media {
+        max-width: 38rem;
+        margin: 0 auto;
+    }
+
+    .catering-form-only-section {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 34rem) {
+    .catering-hero {
+        min-height: 28rem;
+    }
+
+    .catering-contact-media {
+        padding-right: 0.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catering-contact-media__frame img {
+        transition: none;
+    }
+}
