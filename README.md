@@ -30,7 +30,7 @@ npm run start
 - `database/schema.sql` & `scripts/db-seed.mjs` — MySQL 8 schema (`pages`, `blog_posts`, `submissions` tables) and idempotent seed script (`npm run db:seed`) that creates the database and loads all 294 pages and 238 blog index entries.
 - `src/lib/db.ts` & `src/lib/submissions-repo.ts` — `mysql2/promise` connection pool and repository helpers.
 - `src/app/api/health/route.ts` — Database & mailer health check endpoint (`GET /api/health/`).
-- `src/app/api/submit/route.ts` & `src/lib/mailer.ts` — Saves every booking/contact/catering/offer submission to MySQL `submissions` table and sends HTML/plain-text email notifications via Nodemailer.
+- `src/app/api/submit/route.ts`, `src/lib/mailer.ts`, & `src/lib/turnstile.ts` — Saves every booking/contact/catering/offer submission to MySQL `submissions` table, verifies Cloudflare Turnstile ("Verify you are human") tokens, and sends HTML/plain-text email notifications via Nodemailer.
 - `src/components/SiteHeader.tsx` — Responsive Restaurant & Catering navigation headers with active route state and mobile drawer.
 - `src/components/SiteFooter.tsx` — Restaurant & Catering footers + floating WhatsApp button.
 - `src/components/SiteScripts.tsx` — Client-side interactive behaviors preserved across Next.js SPA navigation (sliders, carousels, menu lightbox, FAQ accordions, scroll reveal, count-up numbers, SPA link handling, and `/api/submit/` form handling).

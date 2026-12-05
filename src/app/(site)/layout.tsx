@@ -17,7 +17,7 @@ export default async function SiteLayout({
       <link rel="stylesheet" href="/assets/css/responsive.css" precedence="default" />
       <GlobalHeaderTags html={scripts.globalHeadScripts} />
       {children}
-      <SiteScripts />
+      <SiteScripts turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''} />
       <GlobalScriptTags
         headHtml={scripts.globalHeadScripts}
         footerHtml={scripts.globalFooterScripts}

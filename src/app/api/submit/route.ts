@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { isDatabaseConfigured } from '@/lib/db';
 import { classifySubmission, isMailerConfigured, sendSubmissionEmails, type SubmissionPayload } from '@/lib/mailer';
 import { insertSubmission, markSubmissionEmailStatus } from '@/lib/submissions-repo';
+import { isTurnstileConfigured, verifyTurnstileToken } from '@/lib/turnstile';
 
 const HONEYPOT_FIELDS = [
   'website',
@@ -13,6 +14,12 @@ const HONEYPOT_FIELDS = [
   'menu_website',
   'landing_website'
 ];
+
+const IGNORED_PAYLOAD_FIELDS = new Set([
+  ...HONEYPOT_FIELDS,
+  'turnstileToken',
+  'cf-turnstile-response'
+]);
 
 export async function POST(request: Request) {
   try {
@@ -28,11 +35,29 @@ export async function POST(request: Request) {
       }
     }
 
+    // Verify Cloudflare Turnstile ("Verify you are human") when configured
+    if (isTurnstileConfigured()) {
+      const token =
+        (typeof raw.turnstileToken === 'string' && raw.turnstileToken) ||
+        (typeof raw['cf-turnstile-response'] === 'string' && raw['cf-turnstile-response']) ||
+        '';
+      const forwardedFor = request.headers.get('x-forwarded-for');
+      const remoteIp = forwardedFor ? forwardedFor.split(',')[0].trim() : request.headers.get('x-real-ip');
+
+      const verifyResult = await verifyTurnstileToken(token, remoteIp);
+      if (!verifyResult.ok) {
+        return NextResponse.json(
+          { ok: false, error: verifyResult.error || 'Human verification failed.' },
+          { status: 400 }
+        );
+      }
+    }
+
     const payload: SubmissionPayload = {
       pagePath: typeof raw.pagePath === 'string' ? raw.pagePath : '/'
     };
     for (const [key, val] of Object.entries(raw)) {
-      if (typeof val === 'string' && !HONEYPOT_FIELDS.includes(key)) {
+      if (typeof val === 'string' && !IGNORED_PAYLOAD_FIELDS.has(key)) {
         payload[key] = val.trim();
       }
     }

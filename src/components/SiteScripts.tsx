@@ -3,11 +3,60 @@
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-export function SiteScripts() {
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement | string,
+        options: { sitekey: string; theme?: 'light' | 'dark' | 'auto' }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+let turnstileLoadPromise: Promise<void> | null = null;
+
+function ensureTurnstileLoaded(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (window.turnstile) return Promise.resolve();
+  if (turnstileLoadPromise) return turnstileLoadPromise;
+
+  turnstileLoadPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-cf-turnstile="true"]');
+    if (existing) {
+      const check = window.setInterval(() => {
+        if (window.turnstile) {
+          window.clearInterval(check);
+          resolve();
+        }
+      }, 50);
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.dataset.cfTurnstile = 'true';
+    script.onload = () => resolve();
+    script.onerror = () => {
+      turnstileLoadPromise = null;
+      reject(new Error('Failed to load Cloudflare Turnstile'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return turnstileLoadPromise;
+}
+
+export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: string }) {
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
+    let cancelled = false;
     const cleanups: Array<() => void> = [];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -536,26 +585,79 @@ export function SiteScripts() {
     });
     cleanups.push(() => faqHandlers.forEach(({ toggle, handler }) => toggle.removeEventListener('click', handler)));
 
-    // 9. Intercept forms inside <main> and submit to /api/submit
+    // 9. Intercept forms inside <main>, attach Cloudflare Turnstile, and submit to /api/submit
     const mainEl = document.querySelector('main');
     const forms = mainEl ? [...mainEl.querySelectorAll('form')] : [];
     const formHandlers = forms.map((form) => {
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"], input[type="submit"]');
+      let turnstileWrap: HTMLDivElement | null = null;
+      let widgetId: string | null = null;
+
+      if (turnstileSiteKey) {
+        form.querySelectorAll('.mm-turnstile-wrap').forEach((el) => el.remove());
+        turnstileWrap = document.createElement('div');
+        turnstileWrap.className = 'mm-turnstile-wrap';
+        if (submitBtn && submitBtn.parentElement) {
+          submitBtn.parentElement.insertBefore(turnstileWrap, submitBtn);
+        } else {
+          form.appendChild(turnstileWrap);
+        }
+
+        const mountContainer = turnstileWrap;
+        void ensureTurnstileLoaded()
+          .then(() => {
+            if (cancelled || !window.turnstile || !mountContainer.isConnected) return;
+            widgetId = window.turnstile.render(mountContainer, {
+              sitekey: turnstileSiteKey,
+              theme: 'auto'
+            });
+          })
+          .catch(() => {
+            // Handled gracefully if Turnstile script is blocked
+          });
+      }
+
+      const showNotice = (msg: string, isOk: boolean) => {
+        const existingNotice = form.querySelector('.mm-form-status');
+        existingNotice?.remove();
+        const notice = document.createElement('p');
+        notice.className = 'mm-form-status';
+        notice.setAttribute('role', 'status');
+        notice.style.marginTop = '1rem';
+        notice.style.padding = '0.85rem 1rem';
+        notice.style.borderRadius = '0.5rem';
+        notice.style.fontWeight = '500';
+        notice.style.background = isOk ? 'rgba(34, 197, 94, 0.14)' : 'rgba(239, 68, 68, 0.14)';
+        notice.style.border = isOk ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)';
+        notice.textContent = msg;
+        form.appendChild(notice);
+      };
+
       const onSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
-        const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"], input[type="submit"]');
+        const fd = new FormData(form);
+        const turnstileToken = String(fd.get('cf-turnstile-response') || '').trim();
+
+        if (turnstileSiteKey && !turnstileToken) {
+          showNotice('Please complete the "Verify you are human" check before submitting.', false);
+          return;
+        }
+
         const originalText = submitBtn?.textContent || '';
         if (submitBtn) {
           submitBtn.disabled = true;
           if (submitBtn.tagName === 'BUTTON') submitBtn.textContent = 'Sending...';
         }
 
-        const existingNotice = form.querySelector('.mm-form-status');
-        existingNotice?.remove();
+        form.querySelector('.mm-form-status')?.remove();
 
         try {
-          const fd = new FormData(form);
-          const payload: Record<string, string> = { pagePath: pathname };
+          const payload: Record<string, string> = {
+            pagePath: pathname,
+            turnstileToken
+          };
           fd.forEach((value, key) => {
+            if (key === 'cf-turnstile-response') return;
             payload[key] = typeof value === 'string' ? value : value.name;
           });
           const res = await fetch('/api/submit/', {
@@ -564,30 +666,18 @@ export function SiteScripts() {
             body: JSON.stringify(payload)
           });
           const data = await res.json();
-          const notice = document.createElement('p');
-          notice.className = 'mm-form-status';
-          notice.setAttribute('role', 'status');
-          notice.style.marginTop = '1rem';
-          notice.style.padding = '0.85rem 1rem';
-          notice.style.borderRadius = '0.5rem';
-          notice.style.fontWeight = '500';
           if (res.ok && data.ok) {
-            notice.style.background = 'rgba(34, 197, 94, 0.14)';
-            notice.style.border = '1px solid rgba(34, 197, 94, 0.4)';
-            notice.textContent = data.message || 'Thank you! Your enquiry has been received.';
+            showNotice(data.message || 'Thank you! Your enquiry has been received.', true);
             form.reset();
           } else {
-            notice.style.background = 'rgba(239, 68, 68, 0.14)';
-            notice.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-            notice.textContent = data.error || 'Something went wrong. Please call 0477610101.';
+            showNotice(data.error || 'Something went wrong. Please call 0477610101.', false);
           }
-          form.appendChild(notice);
         } catch {
-          const notice = document.createElement('p');
-          notice.className = 'mm-form-status';
-          notice.textContent = 'Unable to send right now. Please call 0477610101 or email info@meatmechanics.com.au.';
-          form.appendChild(notice);
+          showNotice('Unable to send right now. Please call 0477610101 or email info@meatmechanics.com.au.', false);
         } finally {
+          if (widgetId && window.turnstile) {
+            window.turnstile.reset(widgetId);
+          }
           if (submitBtn) {
             submitBtn.disabled = false;
             if (submitBtn.tagName === 'BUTTON') submitBtn.textContent = originalText;
@@ -595,9 +685,23 @@ export function SiteScripts() {
         }
       };
       form.addEventListener('submit', onSubmit);
-      return { form, onSubmit };
+      return {
+        form,
+        onSubmit,
+        cleanupTurnstile: () => {
+          if (widgetId && window.turnstile) {
+            window.turnstile.remove(widgetId);
+          }
+          turnstileWrap?.remove();
+        }
+      };
     });
-    cleanups.push(() => formHandlers.forEach(({ form, onSubmit }) => form.removeEventListener('submit', onSubmit)));
+    cleanups.push(() =>
+      formHandlers.forEach(({ form, onSubmit, cleanupTurnstile }) => {
+        form.removeEventListener('submit', onSubmit);
+        cleanupTurnstile();
+      })
+    );
 
     // 10. Intercept internal <a> clicks inside <main> for SPA navigation
     const onMainClick = (e: MouseEvent) => {
@@ -627,9 +731,10 @@ export function SiteScripts() {
     cleanups.push(() => mainEl?.removeEventListener('click', onMainClick));
 
     return () => {
+      cancelled = true;
       cleanups.forEach((fn) => fn());
     };
-  }, [pathname, router]);
+  }, [pathname, router, turnstileSiteKey]);
 
   return null;
 }
