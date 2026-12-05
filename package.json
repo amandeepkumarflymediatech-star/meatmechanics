@@ -14,7 +14,8 @@
     "next": "^15.5.0",
     "nodemailer": "^10.6.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sweetalert2": "^11.26.26"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -547,7 +547,7 @@ export async function updatePageSeoAdmin(input: AdminSeoInput): Promise<{ path: 
   return { path: existing.path, fileKey: existing.fileKey };
 }
 
-export async function listSubmissionsAdmin(limit = 50) {
+export async function listSubmissionsAdmin(limit = 500) {
   if (!isDatabaseConfigured()) {
     return { configured: false, rows: [] };
   }
@@ -562,4 +562,207 @@ export async function listSubmissionsAdmin(limit = 50) {
     [limit]
   );
   return { configured: true, rows };
+}
+
+export async function deleteSubmissionAdmin(id: number): Promise<void> {
+  if (!isDatabaseConfigured()) {
+    throw new Error('MySQL is not configured.');
+  }
+  const pool = getDbPool();
+  await pool.execute('DELETE FROM submissions WHERE id = ?', [id]);
+}
+
+export interface AdminPageInput {
+  fileKey?: string;
+  slug: string;
+  experience: 'restaurant' | 'catering' | 'landing';
+  mainClass?: string;
+  stylesheets?: string[];
+  mainHtml: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoRobots?: string;
+  seoCanonical?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  twitterImage?: string;
+  jsonLdRaw?: string;
+}
+
+const PROTECTED_KEYS = new Set(['index', 'blog', 'restaurant', 'food-truck']);
+
+export async function getPageDetailAdmin(fileKey: string): Promise<PageData | null> {
+  return getPageByFileKey(fileKey);
+}
+
+export async function upsertPageAdmin(input: AdminPageInput): Promise<{ path: string; fileKey: string }> {
+  const isRoot = input.fileKey === 'index' || input.slug.trim() === '/';
+  const cleanSlug = isRoot ? '' : normalizeSlug(input.slug);
+  if (!isRoot && (!cleanSlug || cleanSlug === 'admin' || cleanSlug.startsWith('admin/') || cleanSlug.startsWith('api/') || cleanSlug === 'blog')) {
+    throw new Error('Invalid or reserved page slug.');
+  }
+
+  const slugSegments = isRoot ? [] : cleanSlug.split('/');
+  const fileKey = isRoot ? 'index' : slugSegments.join('__');
+  const routePath = isRoot ? '/' : `/${cleanSlug}/`;
+  const existing = await getPageByFileKey(fileKey);
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  let jsonLd: unknown[] = existing?.seo.jsonLd || [];
+  if (input.jsonLdRaw !== undefined) {
+    if (input.jsonLdRaw.trim()) {
+      const parsed = JSON.parse(input.jsonLdRaw);
+      jsonLd = Array.isArray(parsed) ? parsed : [parsed];
+    } else {
+      jsonLd = [];
+    }
+  }
+
+  const canonical = (input.seoCanonical || '').trim() || `https://meatmechanics.com.au${routePath}`;
+  const ogImage =
+    (input.ogImage || '').trim() ||
+    existing?.seo.openGraph?.['og:image'] ||
+    'https://meatmechanics.com.au/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png';
+
+  const pageSeo: PageSeo = {
+    title: input.seoTitle.trim(),
+    description: input.seoDescription.trim(),
+    robots: (input.seoRobots || '').trim() || 'index, follow',
+    canonical,
+    openGraph: {
+      'og:type': existing?.seo.openGraph?.['og:type'] || 'website',
+      'og:site_name': 'Meat Mechanics',
+      'og:title': (input.ogTitle || '').trim() || input.seoTitle.trim(),
+      'og:description': (input.ogDescription || '').trim() || input.seoDescription.trim(),
+      'og:image': ogImage
+    },
+    twitter: {
+      'twitter:card': 'summary_large_image',
+      'twitter:title': (input.twitterTitle || '').trim() || input.seoTitle.trim(),
+      'twitter:description': (input.twitterDescription || '').trim() || input.seoDescription.trim(),
+      'twitter:image': (input.twitterImage || '').trim() || ogImage
+    },
+    jsonLd,
+    lastmod: todayIso
+  };
+
+  const stylesheets =
+    input.stylesheets && input.stylesheets.length > 0
+      ? input.stylesheets
+      : existing?.stylesheets || ['/assets/css/pages/landing-page.css'];
+
+  const pageData: PageData = {
+    path: routePath,
+    slugSegments,
+    fileKey,
+    experience: input.experience || existing?.experience || 'restaurant',
+    mainClass: input.mainClass ?? existing?.mainClass ?? 'landing-page',
+    mainStyle: existing?.mainStyle ?? null,
+    stylesheets,
+    scripts: existing?.scripts ?? [],
+    seo: pageSeo,
+    mainHtml: input.mainHtml
+  };
+
+  if (isDatabaseConfigured()) {
+    const pool = getDbPool();
+    await pool.execute(
+      `INSERT INTO pages (
+        path, file_key, slug_segments, experience, main_class, main_style,
+        stylesheets, scripts, seo_title, seo_description, seo_robots, seo_canonical,
+        seo_open_graph, seo_twitter, seo_json_ld, lastmod, main_html
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        path = VALUES(path),
+        slug_segments = VALUES(slug_segments),
+        experience = VALUES(experience),
+        main_class = VALUES(main_class),
+        stylesheets = VALUES(stylesheets),
+        seo_title = VALUES(seo_title),
+        seo_description = VALUES(seo_description),
+        seo_robots = VALUES(seo_robots),
+        seo_canonical = VALUES(seo_canonical),
+        seo_open_graph = VALUES(seo_open_graph),
+        seo_twitter = VALUES(seo_twitter),
+        seo_json_ld = VALUES(seo_json_ld),
+        lastmod = VALUES(lastmod),
+        main_html = VALUES(main_html)`,
+      [
+        pageData.path,
+        pageData.fileKey,
+        JSON.stringify(pageData.slugSegments),
+        pageData.experience,
+        pageData.mainClass,
+        pageData.mainStyle,
+        JSON.stringify(pageData.stylesheets),
+        JSON.stringify(pageData.scripts),
+        pageSeo.title,
+        pageSeo.description,
+        pageSeo.robots,
+        pageSeo.canonical,
+        JSON.stringify(pageSeo.openGraph),
+        JSON.stringify(pageSeo.twitter),
+        JSON.stringify(pageSeo.jsonLd),
+        todayIso,
+        pageData.mainHtml
+      ]
+    );
+  }
+
+  await fs.writeFile(path.join(PAGES_DIR, `${fileKey}.json`), JSON.stringify(pageData), 'utf8');
+
+  const routes = await getSiteRoutes();
+  const idx = routes.findIndex((r) => r.fileKey === fileKey);
+  if (idx >= 0) {
+    routes[idx].title = pageSeo.title;
+    routes[idx].lastmod = todayIso;
+    routes[idx].experience = pageData.experience;
+  } else {
+    routes.push({
+      path: routePath,
+      slugSegments,
+      fileKey,
+      experience: pageData.experience,
+      lastmod: todayIso,
+      title: pageSeo.title
+    });
+    routes.sort((a, b) => a.path.localeCompare(b.path));
+  }
+  await fs.writeFile(path.join(DATA_DIR, 'site-routes.json'), JSON.stringify(routes, null, 2), 'utf8');
+
+  return { path: routePath, fileKey };
+}
+
+export async function deletePageAdmin(fileKey: string): Promise<{ deletedPath: string }> {
+  if (PROTECTED_KEYS.has(fileKey)) {
+    throw new Error('Core system pages (/, /blog/, /restaurant/, /food-truck/) cannot be deleted.');
+  }
+
+  const existing = await getPageByFileKey(fileKey);
+  const deletedPath = existing?.path || `/${fileKey.replace(/__/g, '/')}/`;
+
+  if (isDatabaseConfigured()) {
+    const pool = getDbPool();
+    await pool.execute('DELETE FROM pages WHERE file_key = ?', [fileKey]);
+    await pool.execute('DELETE FROM blog_posts WHERE href = ?', [deletedPath]);
+  }
+
+  try {
+    await fs.unlink(path.join(PAGES_DIR, `${fileKey}.json`));
+  } catch {
+    // Ignore if absent
+  }
+
+  const routesRaw = await fs.readFile(path.join(DATA_DIR, 'site-routes.json'), 'utf8');
+  const routes = JSON.parse(routesRaw) as Array<{ fileKey: string }>;
+  await fs.writeFile(
+    path.join(DATA_DIR, 'site-routes.json'),
+    JSON.stringify(routes.filter((r) => r.fileKey !== fileKey), null, 2),
+    'utf8'
+  );
+
+  return { deletedPath };
 }

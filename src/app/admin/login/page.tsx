@@ -3,17 +3,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { showErrorAlert, showSuccessToast } from '@/lib/swal';
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
     try {
       const res = await fetch('/api/admin/login/', {
@@ -23,13 +22,14 @@ export default function AdminLoginPage() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        setError(data.error || 'Invalid credentials.');
+        await showErrorAlert('Sign-in Failed', data.error || 'Invalid username or password.');
         return;
       }
+      await showSuccessToast('Signed in successfully');
       router.push('/admin/');
       router.refresh();
     } catch {
-      setError('Unable to sign in right now.');
+      await showErrorAlert('Network Error', 'Unable to connect to the authentication service.');
     } finally {
       setLoading(false);
     }
@@ -46,11 +46,9 @@ export default function AdminLoginPage() {
           />
           <h1 style={{ margin: 0, fontSize: '1.35rem', color: '#fff' }}>Admin Console</h1>
           <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem', color: '#9eb3b3' }}>
-            Sign in to manage blogs, SEO metadata, and global scripts.
+            Sign in to manage blogs, pages, dynamic SEO, and global scripts.
           </p>
         </div>
-
-        {error && <div className="mm-status-err">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="mm-field">
@@ -80,7 +78,7 @@ export default function AdminLoginPage() {
             className="mm-btn mm-btn--primary"
             type="submit"
             disabled={loading}
-            style={{ width: '100%', marginTop: '0.5rem', padding: '0.7rem' }}
+            style={{ width: '100%', marginTop: '0.5rem', padding: '0.75rem' }}
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>

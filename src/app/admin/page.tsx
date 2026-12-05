@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getAdminCredentials, getAdminSession } from '@/lib/admin-auth';
 import { listAllPagesSeoAdmin, listBlogPostsAdmin } from '@/lib/admin-repo';
 import { isDatabaseConfigured } from '@/lib/db';
+import { isMailerConfigured } from '@/lib/mailer';
 import { getGlobalScripts } from '@/lib/settings-repo';
 import { AdminDashboard } from '@/components/AdminDashboard';
 
@@ -25,6 +26,7 @@ export default async function AdminPage() {
       username={session.username}
       usingDefaultPassword={usingDefaultPassword}
       dbConfigured={isDatabaseConfigured()}
+      mailerConfigured={isMailerConfigured()}
       initialPosts={posts}
       initialPages={pages}
       initialScripts={scripts}

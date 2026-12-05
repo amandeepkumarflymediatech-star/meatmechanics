@@ -8,6 +8,6 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
 
-  const data = await listSubmissionsAdmin(100);
+  const data = await listSubmissionsAdmin(500);
   return NextResponse.json({ ok: true, ...data });
 }
