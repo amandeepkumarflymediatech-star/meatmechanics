@@ -169,7 +169,7 @@ export async function sendSubmissionEmails(payload: SubmissionPayload): Promise<
         '',
         confirmationText,
         '',
-        'If you need immediate assistance, please call us on 0477 610 101 / 99946479 or email info@meatmechanics.com.au.',
+        'If you need immediate assistance, please call us on 0477 610 101 or email info@meatmechanics.com.au.',
         '',
         'Cheers,',
         'Meat Mechanics Team'
@@ -178,7 +178,7 @@ export async function sendSubmissionEmails(payload: SubmissionPayload): Promise<
         <div style="font-family:Arial,sans-serif;color:#111827;max-width:600px;">
           <h2 style="color:#013737;">Hi ${escapeHtml(payload.full_name || 'there')},</h2>
           <p>${escapeHtml(confirmationText)}</p>
-          <p>If you need immediate assistance, call us on <a href="tel:0477610101">0477 610 101</a> / <a href="tel:99946479">99946479</a> or reply to <a href="mailto:info@meatmechanics.com.au">info@meatmechanics.com.au</a>.</p>
+          <p>If you need immediate assistance, call us on <a href="tel:0477610101">0477 610 101</a> or reply to <a href="mailto:info@meatmechanics.com.au">info@meatmechanics.com.au</a>.</p>
           <p>Cheers,<br><strong>Meat Mechanics</strong></p>
         </div>
       `

@@ -125,9 +125,6 @@ export function SiteFooter({ experience }: SiteFooterProps) {
               <a href="tel:0477610101">0477610101</a>
             </li>
             <li>
-              <a href="tel:99946479">99946479</a>
-            </li>
-            <li>
               <a href="mailto:info@meatmechanics.com.au">info@meatmechanics.com.au</a>
             </li>
           </ul>

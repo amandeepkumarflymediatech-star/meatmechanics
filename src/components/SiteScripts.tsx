@@ -670,10 +670,10 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
             showNotice(data.message || 'Thank you! Your enquiry has been received.', true);
             form.reset();
           } else {
-            showNotice(data.error || 'Something went wrong. Please call 0477610101 or 99946479.', false);
+            showNotice(data.error || 'Something went wrong. Please call 0477610101.', false);
           }
         } catch {
-          showNotice('Unable to send right now. Please call 0477610101 / 99946479 or email info@meatmechanics.com.au.', false);
+          showNotice('Unable to send right now. Please call 0477610101 or email info@meatmechanics.com.au.', false);
         } finally {
           if (widgetId && window.turnstile) {
             window.turnstile.reset(widgetId);
@@ -716,7 +716,11 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
           const u = new URL(href);
           if (u.origin !== window.location.origin) return;
           e.preventDefault();
-          router.push(u.pathname + u.search + u.hash);
+          const dest = u.pathname + u.search + u.hash;
+          router.push(dest, { scroll: false });
+          if (!u.hash) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+          }
         } catch {
           return;
         }
@@ -724,7 +728,10 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
       }
       if (href.startsWith('/')) {
         e.preventDefault();
-        router.push(href);
+        router.push(href, { scroll: false });
+        if (!href.includes('#')) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        }
       }
     };
     mainEl?.addEventListener('click', onMainClick);

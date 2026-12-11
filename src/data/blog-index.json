@@ -50,10 +50,7 @@
                 "Catering"
               ],
               "areaServed": "Melbourne",
-              "telephone": [
-                "0477610101",
-                "99946479"
-              ],
+              "telephone": "0477610101",
               "email": "info@meatmechanics.com.au",
               "sameAs": [
                 "http://facebook.com/meatmechanics/",
