@@ -103,7 +103,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           error:
-            'Neither MySQL nor SMTP is configured yet. Please call 0477610101 or email info@meatmechanics.com.au.'
+            'Neither MySQL nor SMTP is configured yet. Please call 0477610101 / 99946479 or email info@meatmechanics.com.au.'
         },
         { status: 503 }
       );
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: 'Could not send your submission right now. Please call 0477610101 or email info@meatmechanics.com.au.'
+        error: 'Could not send your submission right now. Please call 0477610101 / 99946479 or email info@meatmechanics.com.au.'
       },
       { status: 500 }
     );

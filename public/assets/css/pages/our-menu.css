@@ -95,6 +95,34 @@
     line-height: 1.75;
 }
 
+.our-menu-order-callout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid rgba(201, 164, 92, 0.65);
+    border-radius: 999px;
+    background: rgba(201, 164, 92, 0.14);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.our-menu-order-callout a {
+    color: var(--menu-gold);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201, 164, 92, 0.55);
+}
+
+.our-menu-order-callout a:hover,
+.our-menu-order-callout a:focus-visible {
+    color: #fff;
+    border-bottom-color: #fff;
+}
+
 .our-menu-hero__stamp {
     position: relative;
     z-index: 1;

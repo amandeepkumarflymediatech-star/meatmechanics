@@ -670,10 +670,10 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
             showNotice(data.message || 'Thank you! Your enquiry has been received.', true);
             form.reset();
           } else {
-            showNotice(data.error || 'Something went wrong. Please call 0477610101.', false);
+            showNotice(data.error || 'Something went wrong. Please call 0477610101 or 99946479.', false);
           }
         } catch {
-          showNotice('Unable to send right now. Please call 0477610101 or email info@meatmechanics.com.au.', false);
+          showNotice('Unable to send right now. Please call 0477610101 / 99946479 or email info@meatmechanics.com.au.', false);
         } finally {
           if (widgetId && window.turnstile) {
             window.turnstile.reset(widgetId);
