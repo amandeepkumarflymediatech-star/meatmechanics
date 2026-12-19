@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPageBySlugSegments } from '@/lib/site-data';
 import { buildNextMetadata } from '@/lib/seo';
+import { optimizeHtmlImages } from '@/lib/html-optimizer';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function generateMetadata({
   params
@@ -34,10 +35,21 @@ export default async function DynamicSitePage({
   }
 
   const experience = page.experience === 'catering' ? 'catering' : 'restaurant';
-  const hasMenuLightbox = page.mainHtml.includes('data-menu-lightbox-trigger');
+  const optimizedHtml = optimizeHtmlImages(page.mainHtml);
+  const hasMenuLightbox = optimizedHtml.includes('data-menu-lightbox-trigger');
+  const isFoodTruckHero = page.fileKey === 'food-truck';
 
   return (
     <>
+      {isFoodTruckHero && (
+        <link
+          rel="preload"
+          as="image"
+          href="/assets/images/imgi_8_WhatsApp-Image-2023-04-13-at-9.06.32-AM.webp"
+          fetchPriority="high"
+          type="image/webp"
+        />
+      )}
       {page.stylesheets.map((href) => (
         <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}
@@ -45,7 +57,7 @@ export default async function DynamicSitePage({
       <SiteHeader experience={experience} activePath={page.path} />
       <main
         className={page.mainClass || undefined}
-        dangerouslySetInnerHTML={{ __html: page.mainHtml }}
+        dangerouslySetInnerHTML={{ __html: optimizedHtml }}
       />
       {hasMenuLightbox && (
         <div className="menu-lightbox" data-menu-lightbox="" hidden>

@@ -94,11 +94,21 @@ export function SiteHeader({ experience, activePath }: SiteHeaderProps) {
       <div className="site-header__brand">
         <div className="site-header__brand-rule" aria-hidden="true" />
         <Link className="site-header__logo-link" href="/" aria-label="Meat Mechanics home">
-          <img
-            className="site-header__logo"
-            src="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png"
-            alt="Meat Mechanics"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935-480w.webp 480w, /assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935-800w.webp 800w"
+              sizes="(max-width: 832px) 48vw, 216px"
+            />
+            <img
+              className="site-header__logo"
+              src="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png"
+              alt="Meat Mechanics"
+              width={1980}
+              height={935}
+              decoding="async"
+            />
+          </picture>
         </Link>
         <p className="site-header__brand-note" aria-hidden="true">
           <span className="site-header__section-dot" />

@@ -3,8 +3,10 @@ import { SiteScripts } from '@/components/SiteScripts';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { GlobalHeaderTags, GlobalScriptTags } from '@/components/GlobalScripts';
 import { getGlobalScripts } from '@/lib/settings-repo';
+import '../../../public/assets/css/style.css';
+import '../../../public/assets/css/responsive.css';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function SiteLayout({
   children
@@ -15,8 +17,6 @@ export default async function SiteLayout({
 
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/style.css" precedence="default" />
-      <link rel="stylesheet" href="/assets/css/responsive.css" precedence="default" />
       <GlobalHeaderTags html={scripts.globalHeadScripts} />
       {children}
       <Suspense fallback={null}>
