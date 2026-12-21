@@ -36,14 +36,10 @@ export default async function DynamicSitePage({
   }
 
   const experience = page.experience === 'catering' ? 'catering' : 'restaurant';
-<<<<<<< HEAD
-  const hasMenuLightbox = page.mainHtml.includes('data-menu-lightbox-trigger');
-  const isRestaurantPage = page.path === '/restaurant/';
-=======
   const optimizedHtml = optimizeHtmlImages(page.mainHtml);
   const hasMenuLightbox = optimizedHtml.includes('data-menu-lightbox-trigger');
   const isFoodTruckHero = page.fileKey === 'food-truck';
->>>>>>> d102573e4898269d443789bc263c38d6d4c4cc8c
+  const isRestaurantPage = page.path === '/restaurant/';
 
   return (
     <>
