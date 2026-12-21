@@ -359,6 +359,12 @@
     background:
         linear-gradient(135deg, rgba(247, 247, 244, 0.95), rgba(247, 247, 244, 0.82)),
         url('/assets/images/imgi_1_bg-2.jpg') center / cover;
+    background-image:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.95), rgba(247, 247, 244, 0.82)),
+        image-set(
+            url('/assets/images/imgi_1_bg-2.webp') type('image/webp'),
+            url('/assets/images/imgi_1_bg-2.jpg') type('image/jpeg')
+        );
 }
 
 .restaurant-intro::before,
@@ -691,6 +697,12 @@
     background:
         linear-gradient(115deg, rgba(11, 48, 48, 0.98), rgba(1, 55, 55, 0.88)),
         url('/assets/images/restaurant-atmosphere.jpg') center / cover;
+    background-image:
+        linear-gradient(115deg, rgba(11, 48, 48, 0.98), rgba(1, 55, 55, 0.88)),
+        image-set(
+            url('/assets/images/restaurant-atmosphere.webp') type('image/webp'),
+            url('/assets/images/restaurant-atmosphere.jpg') type('image/jpeg')
+        );
 }
 
 .restaurant-menu::before {
@@ -977,6 +989,12 @@
     background:
         linear-gradient(90deg, rgba(1, 55, 55, 0.98) 0%, rgba(1, 55, 55, 0.84) 52%, rgba(1, 55, 55, 0.5)),
         url('/assets/images/imgi_36_Glazed-pork-ribs-4.jpg') center / cover;
+    background-image:
+        linear-gradient(90deg, rgba(1, 55, 55, 0.98) 0%, rgba(1, 55, 55, 0.84) 52%, rgba(1, 55, 55, 0.5)),
+        image-set(
+            url('/assets/images/imgi_36_Glazed-pork-ribs-4.webp') type('image/webp'),
+            url('/assets/images/imgi_36_Glazed-pork-ribs-4.jpg') type('image/jpeg')
+        );
     color: var(--color-white);
 }
 
@@ -1014,6 +1032,12 @@
     background:
         linear-gradient(135deg, rgba(247, 247, 244, 0.96), rgba(247, 247, 244, 0.86)),
         url('/assets/images/imgi_1_bg-2.jpg') center / cover;
+    background-image:
+        linear-gradient(135deg, rgba(247, 247, 244, 0.96), rgba(247, 247, 244, 0.86)),
+        image-set(
+            url('/assets/images/imgi_1_bg-2.webp') type('image/webp'),
+            url('/assets/images/imgi_1_bg-2.jpg') type('image/jpeg')
+        );
 }
 
 .restaurant-faq__layout {

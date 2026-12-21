@@ -2,9 +2,11 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getBlogIndexData } from '@/lib/site-data';
 import { buildNextMetadata } from '@/lib/seo';
+import { getImageDimensions, toWebpPath } from '@/lib/html-optimizer';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import '../../../../public/assets/css/blog.css';
 
 const POSTS_PER_PAGE = 9;
 export const dynamic = 'force-dynamic';
@@ -38,7 +40,6 @@ export default async function BlogIndexPage({
 
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/blog.css" precedence="default" />
       <JsonLd data={data.meta.seo.jsonLd} />
       <SiteHeader experience="restaurant" activePath="/blog/" />
       <main className="blog-index">
@@ -80,11 +81,21 @@ export default async function BlogIndexPage({
           </nav>
 
           <div className="blog-grid">
-            {pagePosts.map((post) => (
+            {pagePosts.map((post, idx) => {
+              const imageSrc = post.image ? toWebpPath(post.image) : '';
+              const dims = post.image ? getImageDimensions(post.image) : undefined;
+              return (
               <article key={post.href} className="blog-card">
                 <Link className="blog-card__image-link" href={post.href}>
-                  {post.image ? (
-                    <img src={post.image} alt={post.imageAlt || post.title} />
+                  {imageSrc ? (
+                    <img
+                      src={imageSrc}
+                      alt={post.imageAlt || post.title}
+                      width={dims?.[0]}
+                      height={dims?.[1]}
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
                   ) : (
                     <span className="blog-card__image-fallback" aria-hidden="true">
                       MM
@@ -109,7 +120,8 @@ export default async function BlogIndexPage({
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {totalPages > 1 && (

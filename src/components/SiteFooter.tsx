@@ -75,11 +75,22 @@ export function SiteFooter({ experience }: SiteFooterProps) {
             href={isCatering ? '/food-truck/' : '/restaurant/'}
             aria-label={isCatering ? 'Meat Mechanics Catering home' : 'Meat Mechanics Restaurant home'}
           >
-            <img
-              className="site-footer__logo"
-              src="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png"
-              alt="Meat Mechanics"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935-480w.webp 480w, /assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935-800w.webp 800w"
+                sizes="192px"
+              />
+              <img
+                className="site-footer__logo"
+                src="/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png"
+                alt="Meat Mechanics"
+                width={1980}
+                height={935}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </Link>
           <p className="site-footer__tagline">Good tastes good.</p>
           <p className="site-footer__intro">
