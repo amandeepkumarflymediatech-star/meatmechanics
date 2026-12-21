@@ -5,6 +5,7 @@ import { buildNextMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { RestaurantNoticePopup } from '@/components/RestaurantNoticePopup';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,7 @@ export default async function DynamicSitePage({
 
   const experience = page.experience === 'catering' ? 'catering' : 'restaurant';
   const hasMenuLightbox = page.mainHtml.includes('data-menu-lightbox-trigger');
+  const isRestaurantPage = page.path === '/restaurant/';
 
   return (
     <>
@@ -47,6 +49,7 @@ export default async function DynamicSitePage({
         className={page.mainClass || undefined}
         dangerouslySetInnerHTML={{ __html: page.mainHtml }}
       />
+      {isRestaurantPage && <RestaurantNoticePopup />}
       {hasMenuLightbox && (
         <div className="menu-lightbox" data-menu-lightbox="" hidden>
           <div className="menu-lightbox__backdrop" data-menu-lightbox-close="" />
