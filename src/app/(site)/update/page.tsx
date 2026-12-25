@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -285,21 +284,6 @@ export default function UpdateStatusPage() {
             </div>
 
             <AuditTable items={PENDING_ITEMS} variant="pending" />
-
-            <div className="mm-update-footer-links">
-              <Link href="/restaurant/" className="mm-update-btn mm-update-btn--primary">
-                View Restaurant Page ↗
-              </Link>
-              <Link href="/book-a-table/" className="mm-update-btn mm-update-btn--secondary">
-                Check Book A Table ↗
-              </Link>
-              <Link href="/our-menu/" className="mm-update-btn mm-update-btn--secondary">
-                Check Our Menu ↗
-              </Link>
-              <Link href="/admin/" className="mm-update-btn mm-update-btn--secondary">
-                Open Admin CMS ↗
-              </Link>
-            </div>
           </div>
         </section>
       </main>
