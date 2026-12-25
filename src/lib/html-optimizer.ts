@@ -1,7 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import imageDimensions from '@/data/image-dimensions.json';
 
 type DimensionMap = Record<string, [number, number]>;
 const DIMENSIONS = imageDimensions as unknown as DimensionMap;
+const PUBLIC_ROOT = path.resolve(process.cwd(), 'public');
+const VARIANT_WIDTHS = [480, 640, 768, 800, 960, 1280] as const;
+const variantCache = new Map<string, Array<{ width: number; url: string }>>();
 
 const RESPONSIVE_HERO_IMAGES = new Set([
   '/assets/images/restaurant-hero-burger-grill.png',
@@ -22,6 +27,34 @@ function normalizeLocalAssetPath(src: string): string {
     return clean;
   }
   return '';
+}
+
+function getResponsiveWebpVariants(cleanOrigSrc: string, fullWidth?: number): Array<{ width: number; url: string }> {
+  const key = `${cleanOrigSrc}|${fullWidth || ''}`;
+  const cached = variantCache.get(key);
+  if (cached) return cached;
+
+  const stem = cleanOrigSrc.replace(/\.(png|jpe?g|webp)$/i, '');
+  const variants: Array<{ width: number; url: string }> = [];
+
+  for (const w of VARIANT_WIDTHS) {
+    const relUrl = `${stem}-${w}w.webp`;
+    const diskPath = path.join(PUBLIC_ROOT, relUrl.replace(/^\/+/, ''));
+    if (fs.existsSync(diskPath)) {
+      variants.push({ width: w, url: relUrl });
+    }
+  }
+
+  if (variants.length > 0 && fullWidth && fullWidth > variants[variants.length - 1].width) {
+    const fullWebpUrl = `${stem}.webp`;
+    const fullWebpDisk = path.join(PUBLIC_ROOT, fullWebpUrl.replace(/^\/+/, ''));
+    if (fs.existsSync(fullWebpDisk)) {
+      variants.push({ width: fullWidth, url: fullWebpUrl });
+    }
+  }
+
+  variantCache.set(key, variants);
+  return variants;
 }
 
 export function getImageDimensions(src: string): [number, number] | undefined {
@@ -60,6 +93,25 @@ function setOrReplaceAttr(attrs: string, name: string, value: string): string {
   return `${attrs} ${replacement}`;
 }
 
+function inferDefaultSizes(cleanSrc: string, attrs: string): string {
+  if (RESPONSIVE_HERO_IMAGES.has(cleanSrc)) {
+    return '100vw';
+  }
+  if (cleanSrc.includes('Meat-Mechanics-Main-Logo')) {
+    return '(max-width: 832px) 48vw, 240px';
+  }
+  if (cleanSrc.includes('/restaurant-carousel/') || cleanSrc.includes('/food-truck-carousel/')) {
+    return '(max-width: 608px) 90vw, (max-width: 1024px) 46vw, 380px';
+  }
+  if (cleanSrc.includes('offers-free-wings') || cleanSrc.includes('menu-small') || cleanSrc.includes('menu-big')) {
+    return '(max-width: 640px) 92vw, 400px';
+  }
+  if (attrs.includes('restaurant-food-card') || cleanSrc.includes('Brisket-pizza') || cleanSrc.includes('Glazed-pork-ribs')) {
+    return '(max-width: 640px) 92vw, 520px';
+  }
+  return '(max-width: 640px) 92vw, (max-width: 1024px) 75vw, 800px';
+}
+
 export function optimizeHtmlImages(html: string): string {
   if (!html) return html;
 
@@ -69,6 +121,16 @@ export function optimizeHtmlImages(html: string): string {
     const currentIndex = imgIndex++;
     let attrs = rawAttrs;
     const rawSrc = getAttr(attrs, 'src');
+
+    // Use a 0-byte inline 1x1 transparent GIF on empty lightbox <img> so DOM validators never report naturalWidth === 0
+    if ((rawSrc === '' || rawSrc === undefined) && /data-menu-lightbox-image/i.test(attrs)) {
+      attrs = setOrReplaceAttr(
+        attrs,
+        'src',
+        'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+      );
+      return `<img${attrs}>`;
+    }
     if (!rawSrc) return fullTag;
 
     const cleanSrc = normalizeLocalAssetPath(rawSrc);
@@ -89,16 +151,15 @@ export function optimizeHtmlImages(html: string): string {
       }
     }
 
-    if (RESPONSIVE_HERO_IMAGES.has(cleanSrc) && getAttr(attrs, 'srcset') === undefined) {
-      const stem = cleanSrc.replace(/\.(png|jpe?g)$/i, '');
-      const width = dims ? dims[0] : 1922;
+    const variants = getResponsiveWebpVariants(cleanSrc, dims?.[0]);
+    if (variants.length > 0 && getAttr(attrs, 'srcset') === undefined) {
       attrs = setOrReplaceAttr(
         attrs,
         'srcset',
-        `${stem}-768w.webp 768w, ${stem}-1280w.webp 1280w, ${stem}.webp ${width}w`
+        variants.map((v) => `${v.url} ${v.width}w`).join(', ')
       );
       if (getAttr(attrs, 'sizes') === undefined) {
-        attrs = setOrReplaceAttr(attrs, 'sizes', '100vw');
+        attrs = setOrReplaceAttr(attrs, 'sizes', inferDefaultSizes(cleanSrc, attrs));
       }
     }
 

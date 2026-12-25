@@ -45,10 +45,21 @@ export function RestaurantNoticePopup() {
           ×
         </button>
         <div className="mm-center-popup__media">
-          <img
-            src="/assets/images/restaurant-break-notice.jpg"
-            alt="We're taking a short break! Our restaurant will be temporarily closed from 24 December 2026 to 7 February 2027. We're still accepting 2027 catering inquiries."
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/assets/images/restaurant-break-notice-480w.webp 480w, /assets/images/restaurant-break-notice-640w.webp 640w"
+              sizes="(max-width: 520px) 92vw, 480px"
+            />
+            <img
+              src="/assets/images/restaurant-break-notice-640w.webp"
+              alt="We're taking a short break! Our restaurant will be temporarily closed from 24 December 2026 to 7 February 2027. We're still accepting 2027 catering inquiries."
+              width={960}
+              height={1200}
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
         </div>
         <div className="mm-center-popup__actions">
           <Link

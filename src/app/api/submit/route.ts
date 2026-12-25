@@ -3,6 +3,7 @@ import { isDatabaseConfigured } from '@/lib/db';
 import { classifySubmission, isMailerConfigured, sendSubmissionEmails, type SubmissionPayload } from '@/lib/mailer';
 import { insertSubmission, markSubmissionEmailStatus } from '@/lib/submissions-repo';
 import { isTurnstileConfigured, verifyTurnstileToken } from '@/lib/turnstile';
+import { validateBookingDate } from '@/lib/restaurant-schedule';
 
 const HONEYPOT_FIELDS = [
   'website',
@@ -77,6 +78,17 @@ export async function POST(request: Request) {
         { ok: false, error: 'Please enter a valid email address.' },
         { status: 400 }
       );
+    }
+
+    // Block table reservations on closed Mondays/Tuesdays and 24 Dec 2026 - 7 Feb 2027
+    if (payload.booking_date) {
+      const dateCheck = validateBookingDate(payload.booking_date);
+      if (!dateCheck.ok) {
+        return NextResponse.json(
+          { ok: false, error: dateCheck.error || 'Selected booking date is unavailable.' },
+          { status: 400 }
+        );
+      }
     }
 
     const { category, confirmationText } = classifySubmission(payload);

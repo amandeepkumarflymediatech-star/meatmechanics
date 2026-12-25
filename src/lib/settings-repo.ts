@@ -9,6 +9,8 @@ export interface GlobalScriptsSettings {
 }
 
 const SETTINGS_FILE = path.join(process.cwd(), 'src', 'data', 'site-settings.json');
+const CACHE_TTL_MS = 60_000;
+let cachedScripts: { value: GlobalScriptsSettings; expiresAt: number } | null = null;
 
 async function readFallbackSettings(): Promise<GlobalScriptsSettings> {
   try {
@@ -24,7 +26,13 @@ async function readFallbackSettings(): Promise<GlobalScriptsSettings> {
 }
 
 export async function getGlobalScripts(): Promise<GlobalScriptsSettings> {
+  const now = Date.now();
+  if (cachedScripts && now < cachedScripts.expiresAt) {
+    return cachedScripts.value;
+  }
+
   const fallback = await readFallbackSettings();
+  let resolved = fallback;
 
   if (isDatabaseConfigured()) {
     try {
@@ -34,7 +42,7 @@ export async function getGlobalScripts(): Promise<GlobalScriptsSettings> {
       );
       if (rows.length > 0) {
         const map = new Map(rows.map((r) => [String(r.setting_key), String(r.setting_value)]));
-        return {
+        resolved = {
           globalHeadScripts: map.has('global_head_scripts')
             ? map.get('global_head_scripts')!
             : fallback.globalHeadScripts,
@@ -48,10 +56,12 @@ export async function getGlobalScripts(): Promise<GlobalScriptsSettings> {
     }
   }
 
-  return fallback;
+  cachedScripts = { value: resolved, expiresAt: now + CACHE_TTL_MS };
+  return resolved;
 }
 
 export async function saveGlobalScripts(settings: GlobalScriptsSettings): Promise<void> {
+  cachedScripts = null;
   if (isDatabaseConfigured()) {
     const pool = getDbPool();
     await pool.execute(

@@ -14,6 +14,7 @@ export function getDbPool(): Pool {
   }
 
   if (!globalThis.__mmMysqlPool) {
+    const useSsl = process.env.MYSQL_SSL === 'true';
     globalThis.__mmMysqlPool = mysql.createPool({
       host: process.env.MYSQL_HOST,
       port: Number(process.env.MYSQL_PORT || '3306'),
@@ -23,7 +24,18 @@ export function getDbPool(): Pool {
       waitForConnections: true,
       connectionLimit: Number(process.env.MYSQL_CONNECTION_LIMIT || '10'),
       queueLimit: 0,
-      charset: 'utf8mb4'
+      connectTimeout: 5000,
+      enableKeepAlive: true,
+      charset: 'utf8mb4',
+      ...(useSsl
+        ? {
+            ssl: {
+              rejectUnauthorized: process.env.MYSQL_SSL_REJECT_UNAUTHORIZED !== 'false'
+            }
+          }
+        : {
+            allowPublicKeyRetrieval: process.env.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL !== 'false'
+          })
     });
   }
 

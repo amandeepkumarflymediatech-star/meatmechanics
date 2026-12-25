@@ -301,25 +301,27 @@
 .restaurant-slider__dots {
     position: absolute;
     z-index: 3;
-    right: 3rem;
-    bottom: 2.2rem;
+    right: 2.75rem;
+    bottom: 1.45rem;
     display: flex;
-    gap: 0.5rem;
+    gap: 0.15rem;
 }
 
 .restaurant-slider__dot {
-    width: 2rem;
-    height: 0.2rem;
-    padding: 0;
+    width: 2.4rem;
+    height: 1.75rem;
+    padding: 0.775rem 0.2rem;
     border: 0;
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.45);
+    background-clip: content-box;
     cursor: pointer;
     transition: background-color var(--transition), width var(--transition);
 }
 
 .restaurant-slider__dot.is-active {
-    width: 3.3rem;
+    width: 3.7rem;
     background: var(--color-gold);
+    background-clip: content-box;
 }
 
 .restaurant-hero__content.is-changing .restaurant-eyebrow {
@@ -670,26 +672,28 @@
 .restaurant-carousel__dots {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: -0.75rem;
     left: 0;
     display: flex;
     justify-content: center;
-    gap: 0.42rem;
+    gap: 0.1rem;
 }
 
 .restaurant-carousel__dot {
-    width: 1.55rem;
-    height: 0.2rem;
-    padding: 0;
+    width: 1.95rem;
+    height: 1.75rem;
+    padding: 0.775rem 0.2rem;
     border: 0;
-    background: rgba(1, 55, 55, 0.22);
+    background: rgba(1, 55, 55, 0.28);
+    background-clip: content-box;
     cursor: pointer;
     transition: background-color var(--transition), width var(--transition);
 }
 
 .restaurant-carousel__dot.is-active {
-    width: 2.3rem;
+    width: 2.7rem;
     background: var(--color-gold);
+    background-clip: content-box;
 }
 
 .restaurant-menu {
@@ -1494,5 +1498,17 @@
 
     to {
         transform: translateX(-50%);
+    }
+}
+
+.restaurant-section + .restaurant-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
+}
+
+@media (max-width: 64rem) {
+    .restaurant-page::before,
+    .restaurant-hero::before {
+        display: none;
     }
 }

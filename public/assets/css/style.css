@@ -425,7 +425,7 @@ a {
     right: 1.5rem;
     bottom: 0.6rem;
     margin: 0;
-    color: rgba(1, 55, 55, 0.58);
+    color: rgba(1, 55, 55, 0.9);
     font-size: 0.58rem;
     font-weight: 600;
     letter-spacing: 0.18em;
@@ -761,4 +761,22 @@ a {
     .site-navigation__dropdown-link {
         transition: none;
     }
+}
+
+/* Performance: disable expensive fixed background repaints on touch/mobile & skip offscreen footer layout */
+@media (max-width: 64rem), (hover: none) {
+    .page-banner,
+    .content-section,
+    .catering-form-only-section,
+    .menu-gallery-hero,
+    .about-catering-cta,
+    .contact-hero {
+        background-attachment: scroll !important;
+    }
+}
+
+.site-footer,
+.mm-areas-served {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 460px;
 }

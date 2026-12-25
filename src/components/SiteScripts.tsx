@@ -2,13 +2,20 @@
 
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { getNextOpenBookingDate, validateBookingDate } from '@/lib/restaurant-schedule';
 
 declare global {
   interface Window {
     turnstile?: {
       render: (
         container: HTMLElement | string,
-        options: { sitekey: string; theme?: 'light' | 'dark' | 'auto' }
+        options: {
+          sitekey: string;
+          theme?: 'light' | 'dark' | 'auto';
+          'error-callback'?: (errorCode?: string) => boolean | void;
+          callback?: (token: string) => void;
+          'expired-callback'?: () => void;
+        }
       ) => string;
       reset: (widgetId?: string) => void;
       remove: (widgetId?: string) => void;
@@ -433,6 +440,10 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
       const closeLightbox = () => {
         menuLightbox.hidden = true;
         document.body.classList.remove('menu-lightbox-open');
+        if (lightboxImage) {
+          lightboxImage.src =
+            'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        }
         lastFocused?.focus();
       };
 
@@ -590,32 +601,9 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
     const forms = mainEl ? [...mainEl.querySelectorAll('form')] : [];
     const formHandlers = forms.map((form) => {
       const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"], input[type="submit"]');
+      const bookingDateInput = form.querySelector<HTMLInputElement>('input[name="booking_date"]');
       let turnstileWrap: HTMLDivElement | null = null;
       let widgetId: string | null = null;
-
-      if (turnstileSiteKey) {
-        form.querySelectorAll('.mm-turnstile-wrap').forEach((el) => el.remove());
-        turnstileWrap = document.createElement('div');
-        turnstileWrap.className = 'mm-turnstile-wrap';
-        if (submitBtn && submitBtn.parentElement) {
-          submitBtn.parentElement.insertBefore(turnstileWrap, submitBtn);
-        } else {
-          form.appendChild(turnstileWrap);
-        }
-
-        const mountContainer = turnstileWrap;
-        void ensureTurnstileLoaded()
-          .then(() => {
-            if (cancelled || !window.turnstile || !mountContainer.isConnected) return;
-            widgetId = window.turnstile.render(mountContainer, {
-              sitekey: turnstileSiteKey,
-              theme: 'auto'
-            });
-          })
-          .catch(() => {
-            // Handled gracefully if Turnstile script is blocked
-          });
-      }
 
       const showNotice = (msg: string, isOk: boolean) => {
         const existingNotice = form.querySelector('.mm-form-status');
@@ -633,8 +621,90 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
         form.appendChild(notice);
       };
 
+      const onBookingDateChange = () => {
+        if (!bookingDateInput) return;
+        const val = bookingDateInput.value;
+        if (!val) {
+          bookingDateInput.setCustomValidity('');
+          return;
+        }
+        const check = validateBookingDate(val);
+        if (!check.ok) {
+          bookingDateInput.setCustomValidity(check.error || 'Selected date is unavailable.');
+          showNotice(check.error || 'Selected date is unavailable.', false);
+        } else {
+          bookingDateInput.setCustomValidity('');
+          form.querySelector('.mm-form-status')?.remove();
+        }
+      };
+
+      if (bookingDateInput) {
+        bookingDateInput.min = getNextOpenBookingDate();
+        bookingDateInput.addEventListener('change', onBookingDateChange);
+      }
+
+      if (turnstileSiteKey) {
+        form.querySelectorAll('.mm-turnstile-wrap').forEach((el) => el.remove());
+        turnstileWrap = document.createElement('div');
+        turnstileWrap.className = 'mm-turnstile-wrap';
+        if (submitBtn && submitBtn.parentElement) {
+          submitBtn.parentElement.insertBefore(turnstileWrap, submitBtn);
+        } else {
+          form.appendChild(turnstileWrap);
+        }
+
+        const mountContainer = turnstileWrap;
+        let turnstileMounted = false;
+        let mountObserver: IntersectionObserver | null = null;
+
+        const mountTurnstile = () => {
+          if (turnstileMounted || cancelled) return;
+          turnstileMounted = true;
+          mountObserver?.disconnect();
+          void ensureTurnstileLoaded()
+            .then(() => {
+              if (cancelled || !window.turnstile || !mountContainer.isConnected || widgetId) return;
+              widgetId = window.turnstile.render(mountContainer, {
+                sitekey: turnstileSiteKey,
+                theme: 'auto',
+                'error-callback': () => true
+              });
+            })
+            .catch(() => {
+              turnstileMounted = false;
+            });
+        };
+
+        form.addEventListener('focusin', mountTurnstile, { once: true });
+        form.addEventListener('pointerdown', mountTurnstile, { once: true, passive: true });
+        if ('IntersectionObserver' in window) {
+          mountObserver = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                mountTurnstile();
+              }
+            },
+            { rootMargin: '250px' }
+          );
+          mountObserver.observe(form);
+          cleanups.push(() => mountObserver?.disconnect());
+        } else {
+          const tId = globalThis.setTimeout(mountTurnstile, 1200);
+          cleanups.push(() => globalThis.clearTimeout(tId));
+        }
+      }
+
       const onSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
+        if (bookingDateInput && bookingDateInput.value) {
+          const dateCheck = validateBookingDate(bookingDateInput.value);
+          if (!dateCheck.ok) {
+            bookingDateInput.setCustomValidity(dateCheck.error || 'Selected date is unavailable.');
+            showNotice(dateCheck.error || 'Selected date is unavailable.', false);
+            bookingDateInput.reportValidity();
+            return;
+          }
+        }
         const fd = new FormData(form);
         const turnstileToken = String(fd.get('cf-turnstile-response') || '').trim();
 
@@ -688,7 +758,8 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
       return {
         form,
         onSubmit,
-        cleanupTurnstile: () => {
+        cleanupExtra: () => {
+          bookingDateInput?.removeEventListener('change', onBookingDateChange);
           if (widgetId && window.turnstile) {
             window.turnstile.remove(widgetId);
           }
@@ -697,9 +768,9 @@ export function SiteScripts({ turnstileSiteKey = '' }: { turnstileSiteKey?: stri
       };
     });
     cleanups.push(() =>
-      formHandlers.forEach(({ form, onSubmit, cleanupTurnstile }) => {
+      formHandlers.forEach(({ form, onSubmit, cleanupExtra }) => {
         form.removeEventListener('submit', onSubmit);
-        cleanupTurnstile();
+        cleanupExtra();
       })
     );
 

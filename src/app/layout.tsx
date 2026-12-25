@@ -24,7 +24,11 @@ const poppins = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://meatmechanics.com.au'),
   icons: {
-    icon: '/assets/images/imgi_12_Meat-Mechanics-Main-Logo-1980x935.png'
+    icon: [
+      { url: '/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }
+    ],
+    apple: '/icon-192.png'
   }
 };
 

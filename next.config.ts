@@ -11,7 +11,45 @@ export default function createNextConfig(phase: string): NextConfig {
       unoptimized: true
     },
     async headers() {
+      const csp = [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://challenges.cloudflare.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob: https:",
+        "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.google.com https://challenges.cloudflare.com",
+        "frame-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com https://www.google.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'"
+      ].join('; ');
+
       return [
+        {
+          source: '/:path*',
+          headers: [
+            {
+              key: 'Strict-Transport-Security',
+              value: 'max-age=31536000; includeSubDomains; preload'
+            },
+            {
+              key: 'X-Content-Type-Options',
+              value: 'nosniff'
+            },
+            {
+              key: 'X-Frame-Options',
+              value: 'SAMEORIGIN'
+            },
+            {
+              key: 'Referrer-Policy',
+              value: 'strict-origin-when-cross-origin'
+            },
+            {
+              key: 'Content-Security-Policy',
+              value: csp
+            }
+          ]
+        },
         {
           source: '/assets/images/:path*',
           headers: [
@@ -52,6 +90,17 @@ export default function createNextConfig(phase: string): NextConfig {
     },
     async redirects() {
       return [
+        {
+          source: '/:path*',
+          has: [{ type: 'host', value: 'www.meatmechanics.com.au' }],
+          destination: 'https://meatmechanics.com.au/:path*',
+          permanent: true
+        },
+        {
+          source: '/blog/reasons-to-hire-a-food-truck-for-your-event',
+          destination: '/reasons-to-hire-a-food-truck-for-your-event/',
+          permanent: true
+        },
         {
           source: '/menu',
           destination: '/our-menu/',

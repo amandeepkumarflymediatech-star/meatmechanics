@@ -56,6 +56,29 @@
                 "http://facebook.com/meatmechanics/",
                 "https://www.instagram.com/meatmechanicsau/",
                 "https://www.youtube.com/channel/UC63PUy5SlHqYlkKlwyL2SYA/videos"
+              ],
+              "priceRange": "$$",
+              "hasMenu": "https://meatmechanics.com.au/our-menu/",
+              "openingHoursSpecification": [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  "dayOfWeek": [
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday"
+                  ],
+                  "opens": "17:00",
+                  "closes": "21:00"
+                }
+              ],
+              "specialOpeningHoursSpecification": [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  "validFrom": "2026-12-24",
+                  "validThrough": "2027-02-07"
+                }
               ]
             },
             {

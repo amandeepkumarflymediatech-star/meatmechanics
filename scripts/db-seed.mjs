@@ -35,13 +35,17 @@ async function main() {
 
   console.log(`Connecting to MySQL ${user}@${host}:${port} (db: ${database})...`);
 
+  const useSsl = process.env.MYSQL_SSL === 'true';
   const conn = await mysql.createConnection({
     host,
     port,
     user,
     password,
     multipleStatements: true,
-    charset: 'utf8mb4'
+    charset: 'utf8mb4',
+    ...(useSsl
+      ? { ssl: { rejectUnauthorized: process.env.MYSQL_SSL_REJECT_UNAUTHORIZED !== 'false' } }
+      : { allowPublicKeyRetrieval: process.env.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL !== 'false' })
   });
 
   await conn.query(
