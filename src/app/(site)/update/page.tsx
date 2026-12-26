@@ -111,10 +111,10 @@ const COMPLETED_ITEMS: AuditItem[] = [
   {
     id: 'DONE-12',
     category: 'Editorial & FAQ',
-    title: 'Rewrote Restaurant FAQs in First-Person Voice',
-    scope: '/restaurant/ FAQ Section',
+    title: 'Rewrote Restaurant FAQs in First-Person Voice & Removed COVID Card',
+    scope: '/restaurant/',
     details:
-      'Audit #4: Removed "The answer mentions..." and "It mentions..." draft phrasing and rewrote third-person "they"/"them" FAQ answers into first-person "we"/"our" across /restaurant/.'
+      'Audit #4 & Copy Cleanup: Removed "The answer mentions..." / "It mentions..." draft phrasing, converted third-person FAQ answers to first-person "we"/"our", and removed the outdated "COVID Safe environment" item from "Why choose us?".'
   }
 ];
 
@@ -146,10 +146,10 @@ const PENDING_ITEMS: AuditItem[] = [
   {
     id: 'PEND-04',
     category: 'Copywriting',
-    title: 'Fix Restaurant Copy & Outdated COVID Claim',
+    title: 'Fix Broken Sentence in Restaurant Intro Copy',
     scope: '/restaurant/',
     details:
-      'Fix the broken sentence "Our arm and inviting will take care of all your cravings" and update/remove the outdated "COVID Safe environment" bullet in "Why choose us?".'
+      'Fix the broken sentence "Our arm and inviting will take care of all your cravings" on /restaurant/.'
   },
   {
     id: 'PEND-05',
