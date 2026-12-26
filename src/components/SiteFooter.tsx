@@ -98,6 +98,27 @@ export function SiteFooter({ experience }: SiteFooterProps) {
               ? 'Food truck moments and generous catering for every kind of gathering.'
               : 'Smoky BBQ, gourmet burgers and good times in Altona.'}
           </p>
+          <div className="site-footer__map-card">
+            <iframe
+              className="site-footer__map-frame"
+              title="Meat Mechanics Google Map"
+              src={
+                isCatering
+                  ? 'https://www.google.com/maps?q=Food+Truck+Caterer+Melbourne+%7C+Meat+Mechanics&output=embed'
+                  : 'https://www.google.com/maps?q=Meat+Mechanics,+Altona+VIC+3018&output=embed'
+              }
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <a
+              className="site-footer__map-link"
+              href="https://share.google/Vkz60Lyhi04ymA7lu"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google Location &amp; Reviews <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
         <div className="site-footer__column">
@@ -137,6 +158,15 @@ export function SiteFooter({ experience }: SiteFooterProps) {
             </li>
             <li>
               <a href="mailto:info@meatmechanics.com.au">info@meatmechanics.com.au</a>
+            </li>
+            <li>
+              <a
+                href="https://share.google/Vkz60Lyhi04ymA7lu"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Google Location &amp; Reviews ↗
+              </a>
             </li>
           </ul>
           <div className="site-footer__socials" aria-label="Social media">

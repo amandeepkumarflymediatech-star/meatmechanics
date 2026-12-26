@@ -99,6 +99,22 @@ const COMPLETED_ITEMS: AuditItem[] = [
     scope: '/admin/, /api/submit/, /api/health/',
     details:
       'Completed Next.js migration with MySQL persistence, Nodemailer email delivery, Cloudflare Turnstile ("Verify you are human") protection, and full CRUD /admin/ panel with SweetAlert2 and pagination.'
+  },
+  {
+    id: 'DONE-11',
+    category: 'Editorial & Currency',
+    title: 'Removed Rupee Catering Price From Restaurant FAQ',
+    scope: '/restaurant/ FAQ Section',
+    details:
+      'Audit #3: Removed the incorrect rupee price range from /restaurant/ FAQ #12 and updated the answer to explain that pricing is tailored via a custom quote based on guest count, menu, and event requirements.'
+  },
+  {
+    id: 'DONE-12',
+    category: 'Editorial & FAQ',
+    title: 'Rewrote Restaurant FAQs in First-Person Voice',
+    scope: '/restaurant/ FAQ Section',
+    details:
+      'Audit #4: Removed "The answer mentions..." and "It mentions..." draft phrasing and rewrote third-person "they"/"them" FAQ answers into first-person "we"/"our" across /restaurant/.'
   }
 ];
 
@@ -129,14 +145,6 @@ const PENDING_ITEMS: AuditItem[] = [
   },
   {
     id: 'PEND-04',
-    category: 'Editorial & Currency',
-    title: 'Remove Rupee Catering Price & Rewrite Unfinished Restaurant FAQs',
-    scope: '/restaurant/ FAQ Section',
-    details:
-      'Audit #3 & #4: Replace "Rs. 2,00,000 to Rs. 6,00,00 lakh" with AUD pricing (or custom quote wording), rewrite two answers starting with "The answer mentions...", and change third-person "they"/"It mentions" to first-person "we".'
-  },
-  {
-    id: 'PEND-05',
     category: 'Copywriting',
     title: 'Fix Restaurant Copy & Outdated COVID Claim',
     scope: '/restaurant/',
@@ -144,7 +152,7 @@ const PENDING_ITEMS: AuditItem[] = [
       'Fix the broken sentence "Our arm and inviting will take care of all your cravings" and update/remove the outdated "COVID Safe environment" bullet in "Why choose us?".'
   },
   {
-    id: 'PEND-06',
+    id: 'PEND-05',
     category: 'Menu Media',
     title: 'Match Dish Photos to Dish Cards on Restaurant Page',
     scope: '/restaurant/ Menu Cards',
@@ -152,7 +160,7 @@ const PENDING_ITEMS: AuditItem[] = [
       'Audit #5: Upload/assign accurate photos for Chicken Schnitzel Caprice (currently Beef Cheek photo), Slow Cooked Beef Short Rib & Free Range Chicken Strips (currently Jacket Potato photo), Bolognaise Toastie (currently Burger photo), and Pound of Wings (currently Pork Ribs photo).'
   },
   {
-    id: 'PEND-07',
+    id: 'PEND-06',
     category: 'Content & Proof',
     title: 'Expand Catering & Menu Copy + Reviews & Stats Consistency',
     scope: '/catering/, /food-truck/, Menu Pages, /',
@@ -160,7 +168,7 @@ const PENDING_ITEMS: AuditItem[] = [
       'Add descriptive text to /catering/ (currently ~19 words) and crawlable text menus alongside menu images (/american-menu/, /greek-menu/, /deli-lunch/, /cocktail-canape/). Review "100 Happy Customers", "10 food quality", "10 Years of Experience" vs "Since 2010", add customer reviews (4.7★ from 170+ Uber Eats ratings), and refine Homepage "Checkout Restaurant/Catering" wording.'
   },
   {
-    id: 'PEND-08',
+    id: 'PEND-07',
     category: 'Local SEO & Blog',
     title: 'Suburb Copy ("in" vs "near"), Near-Duplicate Consolidation & Blog Audit',
     scope: 'Suburb Pages & Blog Posts',
@@ -168,7 +176,7 @@ const PENDING_ITEMS: AuditItem[] = [
       'Change suburb titles calling the Altona restaurant a burger restaurant "in" other suburbs (Laverton, Newport, Point Cook, Sunshine West, Altona Meadows) to "near". Decide on merging/redirecting near-duplicates (/best-food-truck-in-victoria/ vs /food-trucks-for-parties-victoria/, /mexican-menu/ vs /catering/) and review "start a food truck" blog posts against Search Console traffic.'
   },
   {
-    id: 'PEND-09',
+    id: 'PEND-08',
     category: 'Production Ops',
     title: 'Live Production Verification (DB Seed, Forms, GBP, Tracking, www DNS)',
     scope: 'Live Server & External Accounts',
