@@ -271,8 +271,9 @@
 }
 
 .stat strong::after {
-    content: '+';
+    content: attr(data-count-suffix);
     color: var(--color-gold);
+    margin-left: 0.06em;
 }
 
 .stat span {

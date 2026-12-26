@@ -115,6 +115,14 @@ const COMPLETED_ITEMS: AuditItem[] = [
     scope: '/restaurant/',
     details:
       'Audit #4 & Copy Cleanup: Removed "The answer mentions..." / "It mentions..." draft phrasing, converted third-person FAQ answers to first-person "we"/"our", and removed the outdated "COVID Safe environment" item from "Why choose us?".'
+  },
+  {
+    id: 'DONE-13',
+    category: 'Catering Trust Stats',
+    title: 'Updated Food Truck Catering Stats Counters',
+    scope: '/food-truck/',
+    details:
+      'Updated the catering statistics band from placeholder counters to "10000+ Happy Customers", "100% Commitment to Quality", and "10+ Years of Catering Experience" with dynamic suffix rendering.'
   }
 ];
 
@@ -162,10 +170,10 @@ const PENDING_ITEMS: AuditItem[] = [
   {
     id: 'PEND-06',
     category: 'Content & Proof',
-    title: 'Expand Catering & Menu Copy + Reviews & Stats Consistency',
+    title: 'Expand Catering & Menu Copy + Reviews & Homepage Wording',
     scope: '/catering/, /food-truck/, Menu Pages, /',
     details:
-      'Add descriptive text to /catering/ (currently ~19 words) and crawlable text menus alongside menu images (/american-menu/, /greek-menu/, /deli-lunch/, /cocktail-canape/). Review "100 Happy Customers", "10 food quality", "10 Years of Experience" vs "Since 2010", add customer reviews (4.7★ from 170+ Uber Eats ratings), and refine Homepage "Checkout Restaurant/Catering" wording.'
+      'Add descriptive text to /catering/ (currently ~19 words) and crawlable text menus alongside menu images (/american-menu/, /greek-menu/, /deli-lunch/, /cocktail-canape/). Reconcile "10+ Years of Catering Experience" vs "Since 2010", add customer reviews (4.7★ from 170+ Uber Eats ratings), and refine Homepage "Checkout Restaurant/Catering" wording.'
   },
   {
     id: 'PEND-07',
