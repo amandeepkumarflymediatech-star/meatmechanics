@@ -125,6 +125,16 @@ export default function createNextConfig(phase: string): NextConfig {
           source: '/best-food-truck-wyndham',
           destination: '/food-truck/',
           permanent: true
+        },
+        {
+          source: '/best-food-truck-in-victoria',
+          destination: '/',
+          permanent: true
+        },
+        {
+          source: '/best-food-truck-in-victoria/',
+          destination: '/',
+          permanent: true
         }
       ];
     }
