@@ -595,3 +595,45 @@
         padding-bottom: 3.5rem;
     }
 }
+
+
+.blog-post__content figure.image,
+.blog-post__content figure.table {
+    margin: 1.75rem 0;
+}
+
+.blog-post__content figure.image figcaption {
+    margin-top: 0.5rem;
+    color: rgba(35, 31, 32, 0.58);
+    font-size: 0.84rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.blog-post__content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75rem 0;
+    overflow-x: auto;
+}
+
+.blog-post__content th,
+.blog-post__content td {
+    padding: 0.75rem 0.95rem;
+    border: 1px solid #dbe2e2;
+    text-align: left;
+}
+
+.blog-post__content th {
+    background: #f5f7f7;
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}
+
+.blog-post__content span[style*="background-color"],
+.blog-post__content mark {
+    padding: 0.12em 0.35em;
+    border-radius: 0.25rem;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}

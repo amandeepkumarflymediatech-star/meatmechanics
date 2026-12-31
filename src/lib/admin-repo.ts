@@ -74,7 +74,34 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function buildBlogMainHtml(input: AdminBlogInput): string {
+function extractBalancedDivInnerHtml(html: string, openTagPattern: RegExp): { innerHtml: string; trailingHtml: string } | null {
+  const match = openTagPattern.exec(html);
+  if (!match || match.index === undefined) return null;
+
+  const contentStart = match.index + match[0].length;
+  const tagRegex = /<\/?div\b[^>]*>/gi;
+  tagRegex.lastIndex = contentStart;
+  let depth = 1;
+  let tagMatch: RegExpExecArray | null;
+
+  while ((tagMatch = tagRegex.exec(html)) !== null) {
+    if (tagMatch[0].startsWith('</')) {
+      depth -= 1;
+      if (depth === 0) {
+        return {
+          innerHtml: html.slice(contentStart, tagMatch.index).trim(),
+          trailingHtml: html.slice(tagMatch.index + tagMatch[0].length)
+        };
+      }
+    } else if (!tagMatch[0].endsWith('/>')) {
+      depth += 1;
+    }
+  }
+
+  return null;
+}
+
+function buildBlogMainHtml(input: AdminBlogInput, trailingSectionsHtml = ''): string {
   const safeTitle = escapeHtml(input.title);
   const safeDate = escapeHtml(input.dateLabel);
   const safeReadTime = escapeHtml(input.readTime || '4 min read');
@@ -82,6 +109,7 @@ function buildBlogMainHtml(input: AdminBlogInput): string {
   const figureHtml = input.image
     ? `<figure class="blog-post__featured"><img src="${escapeHtml(input.image)}" alt="${safeAlt}"></figure>`
     : '';
+  const extraSections = trailingSectionsHtml.trim() ? `\n            ${trailingSectionsHtml.trim()}` : '';
 
   return `
         <header class="blog-post__title-section">
@@ -95,13 +123,13 @@ function buildBlogMainHtml(input: AdminBlogInput): string {
         </header>
         <div class="blog-container blog-post__body">
             ${figureHtml}
-            <div class="blog-post__content">${input.contentHtml}</div>
+            <div class="blog-post__content">${input.contentHtml}</div>${extraSections}
         </div>
     `.trim();
 }
 
-export function extractBlogBodyParts(mainHtml: string): { contentHtml: string; dateLabel: string; readTime: string } {
-  const contentMatch = mainHtml.match(/<div class="blog-post__content">([\s\S]*?)<\/div>\s*(?:<section class="blog-faq"|<section class="blog-related"|$)/i);
+export function extractBlogBodyParts(mainHtml: string): { contentHtml: string; dateLabel: string; readTime: string; trailingSectionsHtml: string } {
+  const extracted = extractBalancedDivInnerHtml(mainHtml, /<div class="blog-post__content">/i);
   const metaMatch = mainHtml.match(/<p class="blog-meta">([\s\S]*?)<\/p>/i);
   let dateLabel = '';
   let readTime = '';
@@ -110,10 +138,20 @@ export function extractBlogBodyParts(mainHtml: string): { contentHtml: string; d
     dateLabel = parts[0] || '';
     readTime = parts[1] || '';
   }
+
+  let trailingSectionsHtml = '';
+  if (extracted) {
+    const sections = extracted.trailingHtml.match(/<section class="blog-(?:faq|related)"[\s\S]*?<\/section>/gi);
+    if (sections && sections.length > 0) {
+      trailingSectionsHtml = sections.join('\n');
+    }
+  }
+
   return {
-    contentHtml: contentMatch ? contentMatch[1].trim() : mainHtml,
+    contentHtml: extracted ? extracted.innerHtml : mainHtml,
     dateLabel,
-    readTime
+    readTime,
+    trailingSectionsHtml
   };
 }
 
@@ -202,7 +240,11 @@ export async function upsertBlogPostAdmin(input: AdminBlogInput): Promise<{ href
     lastmod: todayIso
   };
 
-  const mainHtml = buildBlogMainHtml(input);
+  const existingPage = await getPageByFileKey(fileKey);
+  const preservedSections = existingPage
+    ? extractBlogBodyParts(existingPage.mainHtml).trailingSectionsHtml
+    : '';
+  const mainHtml = buildBlogMainHtml(input, preservedSections);
 
   const pageData: PageData = {
     path: routePath,
