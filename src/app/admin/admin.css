@@ -1133,3 +1133,52 @@
   text-decoration: underline !important;
   font-weight: 600 !important;
 }
+
+.mm-og-upload-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.mm-og-upload-row .mm-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mm-og-upload-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mm-og-upload-btn.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.mm-og-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mm-og-preview img {
+  width: 48px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  flex-shrink: 0;
+}
+
+.mm-og-preview span {
+  font-size: 0.75rem;
+  color: #9eb3b3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

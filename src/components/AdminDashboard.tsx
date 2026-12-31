@@ -107,6 +107,51 @@ const EMPTY_PAGE_FORM = {
 
 const PROTECTED_PAGE_KEYS = new Set(['index', 'blog', 'restaurant', 'food-truck']);
 
+function OgImageUploadControl({
+  value,
+  uploading,
+  onChange,
+  onUploadFile
+}: {
+  value: string;
+  uploading: boolean;
+  onChange: (next: string) => void;
+  onUploadFile: (file: File) => void;
+}) {
+  return (
+    <>
+      <div className="mm-og-upload-row">
+        <input
+          className="mm-input"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="/assets/uploads/blog/... or https://..."
+        />
+        <label className={`mm-btn mm-btn--secondary mm-btn--sm mm-og-upload-btn ${uploading ? 'is-disabled' : ''}`}>
+          {uploading ? 'Uploading...' : 'Upload OG Image'}
+          <input
+            type="file"
+            accept="image/*"
+            disabled={uploading}
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) onUploadFile(f);
+            }}
+          />
+        </label>
+      </div>
+      {value && (
+        <div className="mm-og-preview">
+          <img src={value} alt="OG preview" />
+          <span>{value}</span>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function AdminDashboard({
   username,
   usingDefaultPassword,
@@ -133,6 +178,7 @@ export function AdminDashboard({
   const [slugTouched, setSlugTouched] = useState(false);
   const [savingBlog, setSavingBlog] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingOgImage, setUploadingOgImage] = useState(false);
 
   // Pages CRUD state
   const [pages, setPages] = useState<PageSeoListItem[]>(initialPages);
@@ -265,8 +311,7 @@ export function AdminDashboard({
     }
   };
 
-  const handleImageUpload = async (file: File) => {
-    setUploadingImage(true);
+  const uploadImageFile = async (file: File): Promise<string | null> => {
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -274,16 +319,42 @@ export function AdminDashboard({
       const data = await res.json();
       if (!res.ok || !data.ok) {
         await showErrorAlert('Upload Failed', data.error || 'Could not upload image.');
-        return;
+        return null;
       }
-      setEditingBlog((prev) =>
-        prev ? { ...prev, image: data.url, ogImage: prev.ogImage || data.url } : prev
-      );
       await showSuccessToast('Image uploaded');
+      return data.url as string;
     } catch {
       await showErrorAlert('Upload Error', 'Network error while uploading image.');
+      return null;
+    }
+  };
+
+  const handleImageUpload = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const url = await uploadImageFile(file);
+      if (url) {
+        setEditingBlog((prev) =>
+          prev ? { ...prev, image: url, ogImage: prev.ogImage || url } : prev
+        );
+      }
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleOgImageUpload = async (
+    file: File,
+    onSuccess: (uploadedUrl: string) => void
+  ) => {
+    setUploadingOgImage(true);
+    try {
+      const url = await uploadImageFile(file);
+      if (url) {
+        onSuccess(url);
+      }
+    } finally {
+      setUploadingOgImage(false);
     }
   };
 
@@ -1632,10 +1703,19 @@ export function AdminDashboard({
               </div>
               <div className="mm-field">
                 <label>OG Image URL</label>
-                <input
-                  className="mm-input"
+                <OgImageUploadControl
                   value={editingBlog.ogImage}
-                  onChange={(e) => setEditingBlog({ ...editingBlog, ogImage: e.target.value })}
+                  uploading={uploadingOgImage}
+                  onChange={(next) => setEditingBlog({ ...editingBlog, ogImage: next })}
+                  onUploadFile={(file) =>
+                    void handleOgImageUpload(file, (url) =>
+                      setEditingBlog((prev) =>
+                        prev
+                          ? { ...prev, ogImage: url, twitterImage: prev.twitterImage || url }
+                          : prev
+                      )
+                    )
+                  }
                 />
               </div>
             </div>
@@ -1889,10 +1969,19 @@ export function AdminDashboard({
               </div>
               <div className="mm-field">
                 <label>OG Image</label>
-                <input
-                  className="mm-input"
+                <OgImageUploadControl
                   value={editingSeo.ogImage}
-                  onChange={(e) => setEditingSeo({ ...editingSeo, ogImage: e.target.value })}
+                  uploading={uploadingOgImage}
+                  onChange={(next) => setEditingSeo({ ...editingSeo, ogImage: next })}
+                  onUploadFile={(file) =>
+                    void handleOgImageUpload(file, (url) =>
+                      setEditingSeo((prev) =>
+                        prev
+                          ? { ...prev, ogImage: url, twitterImage: prev.twitterImage || url }
+                          : prev
+                      )
+                    )
+                  }
                 />
               </div>
               <div className="mm-field">
