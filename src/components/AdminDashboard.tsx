@@ -125,7 +125,7 @@ function OgImageUploadControl({
           className="mm-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="/assets/uploads/blog/... or https://..."
+          placeholder="/uploads/blog/... or https://..."
         />
         <label className={`mm-btn mm-btn--secondary mm-btn--sm mm-og-upload-btn ${uploading ? 'is-disabled' : ''}`}>
           {uploading ? 'Uploading...' : 'Upload OG Image'}
@@ -1592,6 +1592,7 @@ export function AdminDashboard({
                             style={{ display: 'none' }}
                             onChange={(e) => {
                               const f = e.target.files?.[0];
+                              e.target.value = '';
                               if (f) void handleImageUpload(f);
                             }}
                           />
@@ -1617,6 +1618,7 @@ export function AdminDashboard({
                         style={{ display: 'none' }}
                         onChange={(e) => {
                           const f = e.target.files?.[0];
+                          e.target.value = '';
                           if (f) void handleImageUpload(f);
                         }}
                       />
@@ -1628,7 +1630,7 @@ export function AdminDashboard({
                   style={{ marginTop: '0.5rem' }}
                   value={editingBlog.image}
                   onChange={(e) => setEditingBlog({ ...editingBlog, image: e.target.value })}
-                  placeholder="/assets/uploads/blog/..."
+                  placeholder="/uploads/blog/..."
                 />
                 <input
                   className="mm-input"

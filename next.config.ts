@@ -69,6 +69,15 @@ export default function createNextConfig(phase: string): NextConfig {
           ]
         },
         {
+          source: '/uploads/:path*',
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'public, max-age=31536000, stale-while-revalidate=86400'
+            }
+          ]
+        },
+        {
           source: '/assets/css/:path*',
           headers: [
             {
@@ -87,6 +96,16 @@ export default function createNextConfig(phase: string): NextConfig {
           ]
         }
       ];
+    },
+    async rewrites() {
+      return {
+        afterFiles: [
+          {
+            source: '/assets/uploads/:path*',
+            destination: '/uploads/:path*'
+          }
+        ]
+      };
     },
     async redirects() {
       return [
