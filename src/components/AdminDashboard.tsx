@@ -3,10 +3,20 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import type { BlogCard } from '@/lib/site-data';
 import type { GlobalScriptsSettings } from '@/lib/settings-repo';
 import { showConfirmDelete, showErrorAlert, showSuccessToast } from '@/lib/swal';
 import { AdminPagination } from '@/components/AdminPagination';
+
+const BlogRichEditor = dynamic(() => import('@/components/admin/BlogRichEditor'), {
+  ssr: false,
+  loading: () => (
+    <div style={{ padding: '2rem', background: '#091212', borderRadius: '0.75rem', border: '1px solid rgba(255,255,255,0.14)', color: '#9eb3b3' }}>
+      Loading rich editor...
+    </div>
+  )
+});
 
 interface PageSeoListItem {
   path: string;
@@ -120,7 +130,7 @@ export function AdminDashboard({
   const [overviewPageSize, setOverviewPageSize] = useState(5);
   const [editingBlog, setEditingBlog] = useState<typeof EMPTY_BLOG_FORM | null>(null);
   const [isNewBlog, setIsNewBlog] = useState(true);
-  const [blogPreview, setBlogPreview] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(false);
   const [savingBlog, setSavingBlog] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -212,7 +222,7 @@ export function AdminDashboard({
       year: 'numeric'
     });
     setIsNewBlog(true);
-    setBlogPreview(false);
+    setSlugTouched(false);
     setEditingBlog({ ...EMPTY_BLOG_FORM, dateLabel: today });
   };
 
@@ -227,7 +237,7 @@ export function AdminDashboard({
       }
       const p = data.post;
       setIsNewBlog(false);
-      setBlogPreview(false);
+      setSlugTouched(true);
       setEditingBlog({
         slug: p.slug,
         title: p.title,
@@ -1388,148 +1398,187 @@ export function AdminDashboard({
       {/* BLOG CRUD MODAL */}
       {editingBlog && (
         <div className="mm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Blog Editor">
-          <form className="mm-modal" onSubmit={handleSaveBlog}>
-            <div className="mm-admin-row" style={{ marginBottom: '1rem' }}>
-              <h2 style={{ margin: 0 }}>{isNewBlog ? 'Add New Blog Post' : 'Edit Blog Post'}</h2>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button
-                  className="mm-btn mm-btn--secondary mm-btn--sm"
-                  type="button"
-                  onClick={() => setBlogPreview((p) => !p)}
-                >
-                  {blogPreview ? 'Edit HTML' : 'Preview Content'}
-                </button>
-                <button
-                  className="mm-btn mm-btn--secondary mm-btn--sm"
-                  type="button"
-                  onClick={() => setEditingBlog(null)}
-                >
-                  Close
-                </button>
+          <form className="mm-modal mm-modal--blog" onSubmit={handleSaveBlog}>
+            <div className="mm-admin-row" style={{ marginBottom: '1.25rem' }}>
+              <div>
+                <h2 style={{ margin: 0 }}>{isNewBlog ? 'Draft New Story' : 'Refine Article'}</h2>
+                <div style={{ fontSize: '0.8rem', color: '#9eb3b3', marginTop: '0.2rem' }}>
+                  {isNewBlog
+                    ? 'Create and publish a blog article with visual blocks, SEO snippets, and HTML mode.'
+                    : `Editing /${editingBlog.slug}/`}
+                </div>
               </div>
+              <button
+                className="mm-btn mm-btn--secondary mm-btn--sm"
+                type="button"
+                onClick={() => setEditingBlog(null)}
+              >
+                Close
+              </button>
             </div>
 
-            <div className="mm-admin-grid">
-              <div className="mm-field">
-                <label>Article Title *</label>
-                <input
-                  className="mm-input"
-                  value={editingBlog.title}
-                  onChange={(e) => {
-                    const title = e.target.value;
-                    setEditingBlog((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            title,
-                            slug:
-                              isNewBlog && !prev.slug
-                                ? title
-                                    .toLowerCase()
-                                    .replace(/[^a-z0-9]+/g, '-')
-                                    .replace(/^-|-$/g, '')
-                                : prev.slug
-                          }
-                        : prev
-                    );
-                  }}
-                  required
-                />
-              </div>
+            <div className="mm-blog-top-grid">
+              <div>
+                <div className="mm-admin-grid">
+                  <div className="mm-field">
+                    <label>Article Title *</label>
+                    <input
+                      className="mm-input"
+                      placeholder="Article headline..."
+                      value={editingBlog.title}
+                      onChange={(e) => {
+                        const title = e.target.value;
+                        const generatedSlug = title
+                          .trim()
+                          .toLowerCase()
+                          .replace(/\s+/g, '-')
+                          .replace(/[^a-z0-9-]/g, '')
+                          .replace(/-+/g, '-')
+                          .replace(/^-|-$/g, '');
+                        setEditingBlog((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                title,
+                                slug: isNewBlog && !slugTouched ? generatedSlug : prev.slug
+                              }
+                            : prev
+                        );
+                      }}
+                      required
+                    />
+                  </div>
 
-              <div className="mm-field">
-                <label>URL Slug *</label>
-                <input
-                  className="mm-input"
-                  value={editingBlog.slug}
-                  onChange={(e) => setEditingBlog({ ...editingBlog, slug: e.target.value })}
-                  placeholder="my-awesome-bbq-guide"
-                  readOnly={!isNewBlog}
-                  required
-                />
-              </div>
+                  <div className="mm-field">
+                    <label>URL Handle (Slug) *</label>
+                    <input
+                      className="mm-input"
+                      value={editingBlog.slug}
+                      onChange={(e) => {
+                        setSlugTouched(true);
+                        setEditingBlog({ ...editingBlog, slug: e.target.value });
+                      }}
+                      placeholder="my-awesome-bbq-guide"
+                      readOnly={!isNewBlog}
+                      required
+                    />
+                  </div>
 
-              <div className="mm-field">
-                <label>Category</label>
-                <input
-                  className="mm-input"
-                  value={editingBlog.category}
-                  onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
-                  placeholder="Journal or BBQ Catering"
-                />
-              </div>
+                  <div className="mm-field">
+                    <label>Category</label>
+                    <input
+                      className="mm-input"
+                      value={editingBlog.category}
+                      onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
+                      placeholder="Journal or BBQ Catering"
+                    />
+                  </div>
 
-              <div className="mm-field">
-                <label>Published Date &amp; Read Time</label>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <input
-                    className="mm-input"
-                    value={editingBlog.dateLabel}
-                    onChange={(e) => setEditingBlog({ ...editingBlog, dateLabel: e.target.value })}
-                    placeholder="Dec 5, 2026"
-                  />
-                  <input
-                    className="mm-input"
-                    value={editingBlog.readTime}
-                    onChange={(e) => setEditingBlog({ ...editingBlog, readTime: e.target.value })}
-                    placeholder="4 min read"
+                  <div className="mm-field">
+                    <label>Published Date &amp; Read Time</label>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <input
+                        className="mm-input"
+                        value={editingBlog.dateLabel}
+                        onChange={(e) => setEditingBlog({ ...editingBlog, dateLabel: e.target.value })}
+                        placeholder="Dec 31, 2026"
+                      />
+                      <input
+                        className="mm-input"
+                        value={editingBlog.readTime}
+                        onChange={(e) => setEditingBlog({ ...editingBlog, readTime: e.target.value })}
+                        placeholder="4 min read"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mm-field">
+                  <label>Short Excerpt</label>
+                  <textarea
+                    className="mm-textarea"
+                    rows={2}
+                    placeholder="A brief teaser for the blog listing card..."
+                    value={editingBlog.excerpt}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, excerpt: e.target.value })}
                   />
                 </div>
               </div>
-            </div>
 
-            <div className="mm-admin-grid">
               <div className="mm-field">
-                <label>Featured Image URL</label>
+                <label>Cover Imagery</label>
+                <div className="mm-cover-uploader">
+                  {editingBlog.image ? (
+                    <>
+                      <img src={editingBlog.image} alt={editingBlog.imageAlt || editingBlog.title || 'Preview'} />
+                      <div className="mm-cover-uploader__overlay">
+                        <label className="mm-btn mm-btn--primary mm-btn--sm" style={{ cursor: 'pointer' }}>
+                          {uploadingImage ? 'Uploading...' : 'Replace Image'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingImage}
+                            style={{ display: 'none' }}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) void handleImageUpload(f);
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        className="mm-cover-uploader__remove"
+                        title="Remove cover image"
+                        onClick={() => setEditingBlog({ ...editingBlog, image: '' })}
+                      >
+                        ×
+                      </button>
+                    </>
+                  ) : (
+                    <label className="mm-cover-uploader__empty">
+                      <strong>{uploadingImage ? 'Uploading...' : 'Tap to Upload Cover'}</strong>
+                      <span>PNG, JPG, WEBP, GIF</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingImage}
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleImageUpload(f);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
                 <input
                   className="mm-input"
+                  style={{ marginTop: '0.5rem' }}
                   value={editingBlog.image}
                   onChange={(e) => setEditingBlog({ ...editingBlog, image: e.target.value })}
                   placeholder="/assets/uploads/blog/..."
                 />
-              </div>
-              <div className="mm-field">
-                <label>Or Upload Featured Image</label>
                 <input
                   className="mm-input"
-                  type="file"
-                  accept="image/*"
-                  disabled={uploadingImage}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void handleImageUpload(f);
-                  }}
+                  style={{ marginTop: '0.45rem' }}
+                  value={editingBlog.imageAlt}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, imageAlt: e.target.value })}
+                  placeholder="Cover image alt text"
                 />
               </div>
             </div>
 
             <div className="mm-field">
-              <label>Short Excerpt</label>
-              <textarea
-                className="mm-textarea"
-                rows={2}
-                value={editingBlog.excerpt}
-                onChange={(e) => setEditingBlog({ ...editingBlog, excerpt: e.target.value })}
+              <label>Main Content Structure (Visual &amp; HTML Editor) *</label>
+              <BlogRichEditor
+                value={editingBlog.contentHtml}
+                onChange={(html) => setEditingBlog((prev) => (prev ? { ...prev, contentHtml: html } : prev))}
               />
             </div>
 
-            <div className="mm-field">
-              <label>Article Content (HTML) *</label>
-              {blogPreview ? (
-                <div className="mm-preview-box" dangerouslySetInnerHTML={{ __html: editingBlog.contentHtml }} />
-              ) : (
-                <textarea
-                  className="mm-textarea mm-textarea--code"
-                  rows={8}
-                  value={editingBlog.contentHtml}
-                  onChange={(e) => setEditingBlog({ ...editingBlog, contentHtml: e.target.value })}
-                  required
-                />
-              )}
-            </div>
-
-            <hr style={{ borderColor: 'rgba(255,255,255,0.1)', margin: '1rem 0' }} />
-            <h3 style={{ marginTop: 0, fontSize: '1rem', color: '#c9a45c' }}>SEO Metadata &amp; Schema</h3>
+            <hr style={{ borderColor: 'rgba(255,255,255,0.1)', margin: '1.15rem 0' }} />
+            <h3 style={{ marginTop: 0, fontSize: '1rem', color: '#c9a45c' }}>SEO &amp; Meta Tags</h3>
 
             <div className="mm-admin-grid">
               <div className="mm-field">
@@ -1592,7 +1641,7 @@ export function AdminDashboard({
             </div>
 
             <div className="mm-field">
-              <label>JSON-LD Structured Data (Optional JSON)</label>
+              <label>Custom JSON-LD Schema (Optional JSON)</label>
               <textarea
                 className="mm-textarea mm-textarea--code"
                 rows={4}
@@ -1607,7 +1656,7 @@ export function AdminDashboard({
                 Cancel
               </button>
               <button className="mm-btn mm-btn--primary" type="submit" disabled={savingBlog}>
-                {savingBlog ? 'Saving...' : 'Save Blog Post'}
+                {savingBlog ? 'Saving...' : isNewBlog ? 'Save & Publish Story' : 'Update Article'}
               </button>
             </div>
           </form>
