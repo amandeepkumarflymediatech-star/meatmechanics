@@ -101,12 +101,24 @@
       "lastmod": "2026-09-21"
     }
   },
-  "totalPosts": 238,
+  "totalPosts": 239,
   "categories": [
     "Journal",
     "BBQ Catering"
   ],
   "posts": [
+    {
+      "pageNum": 1,
+      "order": 99,
+      "href": "/checklist-things-to-consider-before-hiring-the-food-truck-for-an-event/",
+      "title": "Checklist: Things To Consider Before Hiring The Food Truck For An Event",
+      "category": "Journal",
+      "date": "Dec 31, 2026",
+      "excerpt": "Planning to hire a food truck for an event? Use our checklist covering permits, venue access, menu planning, guest count, and cleanup for seamless catering.",
+      "readTime": "4 min read",
+      "image": "/assets/uploads/blog/1798714960236-f30434ea4c52.jpg",
+      "imageAlt": "Checklist: things to consider before hiring the food truck for an event"
+    },
     {
       "pageNum": 1,
       "order": 100,
